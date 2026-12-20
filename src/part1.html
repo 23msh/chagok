@@ -235,7 +235,13 @@ h2,.card h3{font-size:18px;font-weight:700;line-height:1.3}
 /* 도넛 */
 .dnr{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 .dsv svg{display:block}
-.dct{fill:var(--ink2);font-size:13px}.dcv{fill:var(--ink);font-size:22px;font-weight:800}
+.dct{fill:var(--ink2);font-size:13px}
+.dpi{font-size:12px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#0b1f3a73;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.dpo,.bpl{font-size:12px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+.bpl{font-size:11px}
+.dpl{fill:none;stroke:var(--ink2);stroke-width:1.2;stroke-linejoin:round}
+.dlabs,.bpls{pointer-events:none}
+.slice{cursor:default}.dcv{fill:var(--ink);font-size:22px;font-weight:800}
 .accl{display:grid;gap:8px}
 .accr{display:flex;gap:8px;align-items:stretch}
 .acch{flex:1;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;text-align:left;font-weight:600}
@@ -618,7 +624,7 @@ dialog.out{animation:dlgOut 165ms var(--e) forwards}
         <p id="mainSum" class="sum"></p>
         <div id="mainLeg" class="leg" role="group" aria-label="범례: 눌러서 숨기거나 보이기"></div>
         <div id="mainView"><div id="mainSvg" class="msv"></div></div>
-        <p class="cap">막대를 누르면 그 달의 일별 소비로 들어가요. 막대 조각을 누르면 그 항목만 걸러져요.</p>
+        <p class="cap">막대를 누르면 그 달의 일별 소비로 들어가요.</p>
       </article>
       <article id="cDonut" class="card" aria-labelledby="donutT">
         <div class="ch"><h3 id="donutT">카테고리 비중</h3><span class="grow"></span><button class="ib xp" type="button" aria-label="크게 보기" aria-expanded="false" data-tip="크게 보기" data-ic="expand"></button></div>
