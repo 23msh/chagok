@@ -219,7 +219,7 @@ function dayPop(cell,d,lab){const rows=txOf(periodOf(d)).filter(t=>t.date===d&&!
 
 /* ---------- KPI ---------- */
 function buildKPI(card,big){
-  const face=(cls,lbCls,btnLabel)=>el('div',{class:'face '+cls},el('div',{class:'ch'},el('h2',{class:lbCls}),el('span',{class:'grow'}),el('button',{class:'ib flipb',type:'button','aria-label':btnLabel,'data-tip':btnLabel},icon('flip'))));
+  const face=(cls,lbCls,btnLabel)=>el('div',{class:'face '+cls},el('div',{class:'ch'},el('h3',{class:lbCls}),el('span',{class:'grow'}),el('button',{class:'ib flipb',type:'button','aria-label':btnLabel,'data-tip':btnLabel},icon('flip'))));
   const f=face('front','lab','세부 내역 보기');f.append(el('div',{class:'kv',tabindex:'0'}),el('div',{class:'dls'}),el('p',{class:'note'}),el('div',{class:'spk'+(big?' big':'')}));
   const b=face('back','labb','요약으로 돌아가기');b.inert=true;b.append(el('dl',{class:'bk'}));
   card.append(el('div',{class:'flip'},f,b));
@@ -237,13 +237,13 @@ function renderKPIs(){
   const defs=[
     {id:'kNet',lab:'순자산',f:(k,c)=>bal(k,c).net,g:1,fm:short,full:won,note:crossOn()?'카테고리 필터와 상관없이 전체 기준이에요':(()=>{const b=bal(CUR);return `기존 자산 ${won(b.base)} + 모은 돈 ${b.add>=0?'':'-'}${won(Math.abs(b.add))}`})(),back:()=>{const b=bal(p,cut);return[['기존 자산',won(b.base)],['모은 돈 (받은 돈 − 쓴 돈)',won(b.add)],['합계',won(b.net)],['기준',isCur?'오늘까지':pSpan(p)]]}},
     {id:'kSpend',lab:(isCur?'이번 달':pLabelY(p))+' 소비',f:(k,c)=>agg(k,c,true).o,g:-1,fm:short,full:won,note:crossOn()?'필터 적용: '+DIMS.flatMap(d=>[...F.cross[d]]).join(', '):'',noSpark:1,back:()=>{const t=top();return t.length?t:[['소비','없음']]}},
-    {id:'kRate',lab:'저축률',f:(k,c)=>{const a=agg(k,c);return a.i?a.s/a.i:null},g:1,rate:1,fm:v=>pct(v),full:v=>pct(v,2),note:'',noSpark:1,noFirst:1,back:()=>{const a=agg(p,cut);return[['수입',won(a.i)],['소비',won(a.o)],['남은 돈',won(a.s)],['목표 저축',won(S.set.saveAmt)]]}},
+    {id:'kRate',lab:'저축률',f:(k,c)=>{const a=agg(k,c);return a.i?a.s/a.i:null},g:1,rate:1,fm:v=>pct(v),full:v=>pct(v,2),note:(()=>{const a=agg(p);return a.i?(a.s>=0?`월급 ${won(a.i)} 중 ${won(a.s)} 저축`:`월급보다 ${won(-a.s)} 더 썼어요`):''})(),noSpark:1,noFirst:1,back:()=>{const a=agg(p,cut);return[['수입',won(a.i)],['소비',won(a.o)],['남은 돈',won(a.s)],['목표 저축',won(S.set.saveAmt)]]}},
     {id:'kLeft',lab:'남은 생활비',f:(k,c)=>agg(k,c).s,g:1,fm:short,full:won,note:(()=>{const v=agg(p).s-S.set.saveAmt;return v>=0?`${short(S.set.saveAmt,true)} 저축하려면 ${won(v)} 더 쓸 수 있어요`:`${short(S.set.saveAmt,true)} 저축까지 ${won(-v)} 부족해요`})(),noSpark:1,noDelta:1,back:()=>{const a=agg(p),n=pDays(p),dl=isCur?n-dayOff(TODAYS):0,room=Math.max(0,a.s-S.set.saveAmt);return[['수입',won(a.i)],['소비',won(a.o)],['저축 목표',won(S.set.saveAmt)],['더 쓸 수 있는 돈',won(room)],['하루 가능',dl?won(room/dl)+` (${dl}일)`:'—']]}}];
   for(const d of defs){const card=$('#'+d.id);const cur=d.f(p,cut),prev=pp>=START_P&&has(pp)?d.f(pp,cut):null;
     $('.lab',card).textContent=d.lab;$('.labb',card).textContent=d.lab+' 세부';
     const kv=$('.kv',card);countTo(kv,cur,d.fm);kv.dataset.tip=cur==null?'—':d.full(cur);kv.setAttribute('aria-label',`${d.lab} ${cur==null?'없음':d.full(cur)}`);
     const dls=clear($('.dls',card));const hideD=d.noDelta||(d.noFirst&&pp<START_P);if(!hideD)dls.append(pp<START_P?el('span',{class:'nt',text:'첫 달이라 비교할 지난달이 없어요'}):deltaEl(cur,prev,d.g,d.rate,lm));dls.hidden=!!hideD;
-    const nt=$('.note',card);nt.textContent=d.note;nt.hidden=!d.note;nt.classList.toggle('keep',d.id==='kLeft');
+    const nt=$('.note',card);nt.textContent=d.note;nt.hidden=!d.note;nt.classList.toggle('keep',d.id==='kLeft'||d.id==='kRate');
     const bk=clear($('.bk',card));for(const [a,b] of d.back())bk.append(el('dt',{text:a}),el('dd',{text:b}));
     const vals=keys.map(k=>k<=CUR?d.f(k,99):null);
     const sp=$('.spk',card);sp.hidden=!!d.noSpark;if(d.noSpark){clear(sp);SYNC[d.id]=()=>{}}else spark(sp,keys,vals,d.id,d.full)}}
@@ -564,6 +564,7 @@ function closeDrawer(refocus=true){if(!drawerOn)return;drawerOn=false;const d=$(
 $('#menuBtn').addEventListener('click',()=>drawerOn?closeDrawer():openDrawer());$('#drawerX').addEventListener('click',()=>closeDrawer());
 const CMD={add:()=>openAdd(),pal:()=>openPal(),settings:()=>openSettings(),import:()=>$('#csvIn').click(),export:()=>openExport(),reset:()=>openDanger('reset')};
 $$('#drawer [data-cmd]').forEach(b=>b.addEventListener('click',()=>{closeDrawer(false);CMD[b.dataset.cmd]()}));
+$$('#grid>.sect').forEach(x=>$('#dnav').append(el('button',{class:'btn sec',type:'button',onclick:()=>{closeDrawer(false);goSect(x.id)}},el('span',{class:'sn','aria-hidden':'true',text:x.querySelector('.sn').textContent}),x.querySelector('h2').textContent)));
 
 /* ---------- 스크림 / 카드 확대(FLIP) ---------- */
 let EXP=null;
@@ -578,9 +579,10 @@ function collapse(card){const ph=card._ph,r2=card.getBoundingClientRect(),r=ph.g
   if(rm())return fin();card.animate([{transform:'none'},{transform:`translate(${r.left-r2.left}px,${r.top-r2.top}px) scale(${r.width/r2.width},${r.height/r2.height})`}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=fin}
 
 /* ---------- 명령 팔레트 ---------- */
-const SECT=[['달력','cCal'],['요약 카드','kNet'],['예산 게이지','cGauge'],['저축 목표','cGoal'],['8월 예상 자산','cProj'],['자산 구성','cAsset'],['월별 소비','cMain'],['카테고리 비중','cDonut'],['기록 내역','cList']];
+const SECT=()=>$$('#grid>.sect').map(x=>[x.querySelector('.sn').textContent+' '+x.querySelector('h2').textContent,x.id]);
+function goSect(id){const t=$('#'+id);if(!t)return;t.scrollIntoView({behavior:rm()?'auto':'smooth',block:'start'});t.querySelector('h2').focus({preventScroll:true})}
 let palMode='',palSel=0,palItems=[];
-function cmds(){return[['소비 기록하기','작업',()=>openAdd()],['수입 기록하기','작업',()=>openAdd(false,{type:'in'})],['카테고리 추가','작업',()=>setPalMode('cat')],['구간 주석 추가 ('+pLabelY(refP())+')','작업',()=>setPalMode('note')],['설정 열기','작업',openSettings],['CSV 불러오기','데이터',()=>$('#csvIn').click()],['CSV 내보내기','데이터',openExport],['낮/밤 테마 바꾸기','보기',toggleTheme],['필터 모두 지우기','보기',clearAll],...SECT.map(([n,id])=>[n+'(으)로 이동','이동',()=>{const t=$('#'+id);t.scrollIntoView({behavior:rm()?'auto':'smooth',block:'start'});t.querySelector('button,[tabindex]')?.focus({preventScroll:true})}])]}
+function cmds(){return[['소비 기록하기','작업',()=>openAdd()],['수입 기록하기','작업',()=>openAdd(false,{type:'in'})],['카테고리 추가','작업',()=>setPalMode('cat')],['구간 주석 추가 ('+pLabelY(refP())+')','작업',()=>setPalMode('note')],['설정 열기','작업',openSettings],['CSV 불러오기','데이터',()=>$('#csvIn').click()],['CSV 내보내기','데이터',openExport],['낮/밤 테마 바꾸기','보기',toggleTheme],['필터 모두 지우기','보기',clearAll],...SECT().map(([n,id])=>[n+'(으)로 이동','이동',()=>goSect(id)])]}
 function openPal(){const d=$('#pal');if(d.open)return;palMode='';setPalMode('');d.showModal();$('#palIn').focus()}
 function closeDlg(d){if(!d.open)return;if(rm()){d.close();return}d.classList.add('out');setTimeout(()=>{d.classList.remove('out');d.close()},165)}
 function setPalMode(m){palMode=m;const i=$('#palIn');i.value='';i.placeholder=m==='cat'?'새 카테고리 이름을 입력하고 Enter':m==='note'?`${pLabelY(refP())}에 붙일 주석 (예: 보너스)`:'명령이나 기록 검색…';$('#palHint').textContent=m?'Enter로 추가해요. Esc로 닫아요.':'↑↓로 고르고 Enter로 실행해요. Esc로 닫아요.';palList();i.focus()}
@@ -718,7 +720,7 @@ function skel(on){$('#skel').hidden=!on;$('#grid').hidden=on}
 let HO=false;
 async function handover(draw){const sk=$('#skel'),g=$('#grid'),wrap=g.parentElement;
   if(HO)return;if(rm()||sk.hidden||!sk.offsetWidth){skel(false);draw();$('#live').textContent='불러왔어요';return}
-  HO=true;const blocks=[...sk.children],W0=wrap.getBoundingClientRect(),from=blocks.map(b=>{const r=b.getBoundingClientRect();return{l:r.left-W0.left,t:r.top-W0.top,w:r.width,h:r.height}});
+  HO=true;const blocks=[...sk.children].filter(b=>b.classList.contains('sk')),W0=wrap.getBoundingClientRect(),from=blocks.map(b=>{const r=b.getBoundingClientRect();return{l:r.left-W0.left,t:r.top-W0.top,w:r.width,h:r.height}});
   sk.classList.add('ov');blocks.forEach((b,i)=>{const f=from[i];Object.assign(b.style,{left:f.l+'px',top:f.t+'px',width:f.w+'px',height:f.h+'px'})});
   const cards=[...g.children].filter(c=>c.classList.contains('card')),hw=cards.slice(0,blocks.length);
   hw.forEach(c=>c.classList.add('hw'));g.classList.add('ho');g.hidden=false;draw();
@@ -738,7 +740,7 @@ RMQ.addEventListener('change',()=>render());
 /* ---------- 시작 ---------- */
 applyTheme();buildStatic();
 setTimeout(()=>{runAuto();index();
-  const nSk=$('#skel').children.length;$$('#grid>.card').forEach((c,i)=>{if(i>=nSk)c.classList.add('rv')});
+  const nSk=$$('#skel>.sk').length;$$('#grid>.card').forEach((c,i)=>{if(i>=nSk)c.classList.add('rv')});
   handover(render);
   renderList({stagger:true});renderCal(true);
   if(!CSS.supports('animation-timeline: view()')&&!rm()){document.documentElement.classList.add('io');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});$$('.rv').forEach(n=>io.observe(n))}

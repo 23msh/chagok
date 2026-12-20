@@ -105,6 +105,7 @@ main{max-width:1440px;margin:0 auto;padding:0 24px}
 /* 벤토 그리드 */
 .wrap{container-type:inline-size;position:relative}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;grid-auto-flow:row dense;align-items:start}
+#grid{grid-auto-flow:row}
 @container (min-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sp2,.sp3,.sp4{grid-column:span 2}}
 @container (min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.sp3{grid-column:span 3}.sp4{grid-column:span 4}.r2{grid-row:span 2}.grid{align-items:stretch}}
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px;isolation:isolate;overflow:hidden}
@@ -114,7 +115,7 @@ main{max-width:1440px;margin:0 auto;padding:0 24px}
 .card.big{position:fixed;inset:24px;z-index:52;overflow:auto;transform-origin:0 0;animation:none!important;box-shadow:0 24px 64px #0005}
 .ph{border-radius:20px;border:1px dashed var(--line)}
 .ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-h2{font-size:18px;font-weight:700;line-height:1.3}
+h2,.card h3{font-size:18px;font-weight:700;line-height:1.3}
 .sum{color:var(--ink2);font-size:15px}
 .sum b{color:var(--ink)}
 .cap{color:var(--ink2);font-size:13px}
@@ -314,6 +315,21 @@ input[type=range]{width:100%;height:48px;margin:0;accent-color:var(--acc);cursor
 .fx .rt{flex:1;display:grid}
 .fx .rt small{color:var(--ink2);font-size:13px}
 
+/* 파트 제목 */
+.sect{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:16px;border-top:2px solid var(--ink);scroll-margin-top:96px}
+.sect:not(:first-child){margin-top:24px}
+.sect .sn{display:inline-grid;place-items:center;min-width:40px;height:32px;padding:0 8px;border-radius:8px;background:var(--slab);color:#101418;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
+.sect h2{font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1.2}
+.sect h2:focus{outline:none}.sect h2:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:4px}
+.sect .se{font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--ink)}
+@container (max-width:560px){.sect{gap:8px}.sect h2{font-size:24px}}
+.skh{grid-column:1/-1;height:48px;border-top:2px solid var(--line)}
+.skh:not(:first-child){margin-top:24px}
+/* 메뉴 바로 가기 */
+.dnav{display:grid;gap:8px}
+.dnav .lbl{font-size:14px;font-weight:800}
+.dnav .btn{justify-content:flex-start;gap:16px}
+.dnav .btn .sn{display:inline-grid;place-items:center;min-width:32px;height:24px;border-radius:8px;background:var(--slab);color:#101418;font-size:13px;font-weight:900}
 /* 달력 */
 .calh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
@@ -508,56 +524,65 @@ dialog.out{animation:dlgOut 165ms var(--e) forwards}
   </section>
   <div class="wrap">
     <div id="skel" class="grid" aria-busy="true" aria-label="불러오는 중">
+      <div class="skh"></div>
       <div class="sk sp4"><i class="t"></i><i class="s"></i><div class="skc"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
+      <div class="skh"></div>
       <div class="sk sp2"><i class="t"></i><i class="v"></i><i></i><i class="c"></i></div>
       <div class="sk"><i class="t"></i><i class="v"></i><i></i></div><div class="sk"><i class="t"></i><i class="v"></i><i></i></div>
-      <div class="sk"><i class="t"></i><i class="v"></i><i></i></div><div class="sk"><i class="t"></i><i class="c"></i><i class="v"></i></div>
-      <div class="sk sp2"><i class="t"></i><i class="c"></i><i></i></div>
+      <div class="sk sp2"><i class="t"></i><i class="v"></i><i></i></div><div class="sk sp2"><i class="t"></i><i class="c"></i><i class="v"></i></div>
+      <div class="skh"></div>
+      <div class="sk sp4"><i class="t"></i><i class="c"></i><i></i></div>
     </div>
     <div id="grid" class="grid" hidden>
+      <div class="sect" id="secCal"><span class="sn" aria-hidden="true">01</span><h2 tabindex="-1">캘린더</h2><span class="se" aria-hidden="true">CALENDAR</span></div>
       <article id="cCal" class="card sp4" aria-labelledby="calT">
-        <div class="ch calh"><h2 id="calT">달력</h2><span class="grow"></span><button id="calPrev" class="btn sec" type="button"><span class="ar l">←</span>이전 달</button><button id="calNext" class="btn sec" type="button">다음 달 <span class="ar">→</span></button></div>
+        <div class="ch calh"><h3 id="calT">달력</h3><span class="grow"></span><button id="calPrev" class="btn sec" type="button"><span class="ar l">←</span>이전 달</button><button id="calNext" class="btn sec" type="button">다음 달 <span class="ar">→</span></button></div>
         <p id="calSum" class="calsum" aria-live="polite"></p>
         <div id="calGrid" class="cal" role="grid" aria-labelledby="calT"></div>
         <p class="cap">하루에 쓴 돈이 작게 적혀요. 하루를 0원으로 마치면 칭찬 스티커가 붙어요. 날짜를 누르면 그날 기록을 보거나 새로 적을 수 있어요.</p>
       </article>
+      <div class="sect" id="secFlow"><span class="sn" aria-hidden="true">02</span><h2 tabindex="-1">이번 달 흐름</h2><span class="se" aria-hidden="true">CASH FLOW</span></div>
       <article id="kNet" class="card kpi knet sp2" aria-label="순자산"></article>
       <article id="kSpend" class="card kpi" aria-label="소비"></article>
       <article id="kRate" class="card kpi" aria-label="저축률"></article>
-      <article id="kLeft" class="card kpi" aria-label="남은 생활비"></article>
-      <article id="cGauge" class="card" aria-labelledby="gT">
-        <div class="ch"><h2 id="gT">예산 게이지</h2></div>
+      <article id="kLeft" class="card kpi sp2" aria-label="남은 생활비"></article>
+      <article id="cGauge" class="card sp2" aria-labelledby="gT">
+        <div class="ch"><h3 id="gT">예산 게이지</h3></div>
         <div class="gwrap"><div id="gaugeSvg"></div><div id="gaugeInfo" class="gwrap"></div></div>
       </article>
-      <article id="cGoal" class="card sp2 goal" aria-labelledby="goT">
-        <div class="ch"><h2 id="goT">저축 목표</h2><span class="grow"></span><button id="goalEdit" class="btn ghost sec" type="button">목표 바꾸기 <span class="ar">→</span></button></div>
+      <div class="sect" id="secGoal"><span class="sn" aria-hidden="true">03</span><h2 tabindex="-1">저축 목표</h2><span class="se" aria-hidden="true">GOAL</span></div>
+      <article id="cGoal" class="card sp4 goal" aria-labelledby="goT">
+        <div class="ch"><h3 id="goT">저축 목표</h3><span class="grow"></span><button id="goalEdit" class="btn ghost sec" type="button">목표 바꾸기 <span class="ar">→</span></button></div>
         <div id="goalBox" class="grp g24"></div>
       </article>
+      <div class="sect" id="secTrend"><span class="sn" aria-hidden="true">04</span><h2 tabindex="-1">현재 추세</h2><span class="se" aria-hidden="true">TREND</span></div>
       <article id="cProj" class="card sp2" aria-labelledby="pT">
-        <div class="ch"><h2 id="pT">8월 예상 자산</h2><span class="grow"></span><button class="ib xp" type="button" aria-label="크게 보기" aria-expanded="false" data-tip="크게 보기" data-ic="expand"></button></div>
+        <div class="ch"><h3 id="pT">8월 예상 자산</h3><span class="grow"></span><button class="ib xp" type="button" aria-label="크게 보기" aria-expanded="false" data-tip="크게 보기" data-ic="expand"></button></div>
         <div id="projOut" class="wout" aria-live="polite"></div>
         <div id="projSvg" class="wsv"></div>
         <div class="leg" aria-hidden="true"><span class="lg0"><i class="sw0" style="background:var(--s1)"></i>순자산</span><span class="lg0 nt">실선 = 실제 · 점선 = 예상 · 띠 = 범위</span></div>
       </article>
       <article id="cAsset" class="card sp2" aria-labelledby="aT">
-        <div class="ch"><h2 id="aT">자산 구성</h2><span class="grow"></span><div id="assetSeg" class="seg" role="group" aria-label="금액 또는 비중 보기"></div></div>
+        <div class="ch"><h3 id="aT">자산 구성</h3><span class="grow"></span><div id="assetSeg" class="seg" role="group" aria-label="금액 또는 비중 보기"></div></div>
         <div id="assetBar" class="grp"></div>
         <div id="assetSvg" class="asv"></div>
       </article>
+      <div class="sect" id="secSpend"><span class="sn" aria-hidden="true">05</span><h2 tabindex="-1">소비 분석</h2><span class="se" aria-hidden="true">SPENDING</span></div>
       <article id="cMain" class="card sp3" aria-labelledby="mainT">
-        <div class="ch"><button id="backBtn" class="btn sec" type="button" hidden><span class="ar l">←</span>전체 기간</button><h2 id="mainT">월별 소비</h2><span class="grow"></span><div id="pctSeg" class="seg" role="group" aria-label="금액 또는 비중 보기"></div><button class="ib xp" type="button" aria-label="크게 보기" aria-expanded="false" data-tip="크게 보기" data-ic="expand"></button></div>
+        <div class="ch"><button id="backBtn" class="btn sec" type="button" hidden><span class="ar l">←</span>전체 기간</button><h3 id="mainT">월별 소비</h3><span class="grow"></span><div id="pctSeg" class="seg" role="group" aria-label="금액 또는 비중 보기"></div><button class="ib xp" type="button" aria-label="크게 보기" aria-expanded="false" data-tip="크게 보기" data-ic="expand"></button></div>
         <p id="mainSum" class="sum"></p>
         <div id="mainLeg" class="leg" role="group" aria-label="범례: 눌러서 숨기거나 보이기"></div>
         <div id="mainView"><div id="mainSvg" class="msv"></div></div>
         <p class="cap">막대를 누르면 그 달의 일별 소비로 들어가요. 막대 조각을 누르면 그 항목만 걸러져요.</p>
       </article>
       <article id="cDonut" class="card" aria-labelledby="donutT">
-        <div class="ch"><h2 id="donutT">카테고리 비중</h2><span class="grow"></span><button class="ib xp" type="button" aria-label="크게 보기" aria-expanded="false" data-tip="크게 보기" data-ic="expand"></button></div>
+        <div class="ch"><h3 id="donutT">카테고리 비중</h3><span class="grow"></span><button class="ib xp" type="button" aria-label="크게 보기" aria-expanded="false" data-tip="크게 보기" data-ic="expand"></button></div>
         <div class="dnr"><div id="donutSvg" class="dsv"></div><div id="donutLeg" class="leg" role="group" aria-label="범례: 눌러서 숨기거나 보이기"></div></div>
         <div id="donutAcc" class="accl"></div>
       </article>
+      <div class="sect" id="secRec"><span class="sn" aria-hidden="true">06</span><h2 tabindex="-1">기록 내역</h2><span class="se" aria-hidden="true">RECORDS</span></div>
       <article id="cList" class="card sp4" aria-labelledby="lT">
-        <div class="ch"><h2 id="lT">기록 내역</h2><button id="uncatBtn" class="btn ghost" type="button" aria-pressed="false" data-tip="미분류 소비만 보기"><span>미분류</span><span id="uncatN" class="bdg">0</span></button><span class="grow"></span>
+        <div class="ch"><h3 id="lT">기록 내역</h3><button id="uncatBtn" class="btn ghost" type="button" aria-pressed="false" data-tip="미분류 소비만 보기"><span>미분류</span><span id="uncatN" class="bdg">0</span></button><span class="grow"></span>
           <div id="srch" class="srch"><button id="srchBtn" class="ib" type="button" aria-label="검색" aria-expanded="false" data-ic="search"></button><input id="q" type="search" placeholder="메모, 카테고리, 금액" aria-label="기록 검색"></div>
           <div id="viewSeg" class="seg" role="group" aria-label="보기 방식"></div>
         </div>
@@ -577,6 +602,8 @@ dialog.out{animation:dlgOut 165ms var(--e) forwards}
 <aside id="drawer" aria-label="메뉴" inert>
   <div class="dh"><h2 class="grow">메뉴</h2><button class="ib" type="button" id="drawerX" aria-label="메뉴 닫기" data-ic="close"></button></div>
   <button class="btn sec" type="button" data-cmd="add">소비·수입 기록 <span class="ar">→</span></button>
+  <nav id="dnav" class="dnav" aria-label="바로 가기"><span class="lbl">바로 가기</span></nav>
+  <hr>
   <button class="btn sec" type="button" data-cmd="pal">명령 팔레트 (⌘K) <span class="ar">→</span></button>
   <button class="btn sec" type="button" data-cmd="settings">설정 <span class="ar">→</span></button>
   <hr>
