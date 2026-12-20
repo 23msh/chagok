@@ -882,12 +882,12 @@ function renderGauge(){const p=refP(),wrap=$('#gaugeSvg'),info=$('#gaugeInfo');c
   wrap.append(el('svg',{width:W,height:R+16,'aria-hidden':'true'},el('path',{d:arc(cx,cy,r0,R,A(0),A(1)),class:'gtr'}),r>0&&el('path',{d:arc(cx,cy,r0,R,A(0),A(Math.min(1,r))),class:'gfl'+(bad?' bad':'')}),el('line',{x1:cx+(r0-8)*Math.sin(A(ep)),y1:cy-(r0-8)*Math.cos(A(ep)),x2:cx+(R+6)*Math.sin(A(ep)),y2:cy-(R+6)*Math.cos(A(ep)),class:'gmk'})));
   const big=el('span',{class:'kv2'});big._v=info._v;
   const left=B-spent,dl=isCur?n-dayOff(TODAYS):0;
-  clear(info).append(...[el('div',{class:'gbig'},big,el('span',{class:'lab',text:'예산 소진'})),
+  clear(info).append(...[el('div',{class:'gbig'},big,el('span',{class:'lab',text:ex>0?'예산 소진 (추가 수입 포함)':'예산 소진'})),
     el('p',{text:`${won(spent)} / ${won(B)}`}),
     ex>0&&el('p',{class:'note'},'기본 예산 ',el('b',{text:won(S.set.budget)}),' + 월급 외 수입 ',el('b',{class:'inc',text:'+'+won(ex)}),` = ${won(B)}. 들어온 만큼 더 쓸 수 있어요.`),
     el('p',{class:'nt',text:`기간 경과 ${pct(ep,0)} · ${n}일 중 ${day}일째 (검은 눈금)`}),txOf(p).some(t=>t.pre)&&el('p',{class:'note',text:`19일 전에 쓴 ${won(PRE_SPENT)} (₩650,000 → ₩549,125)도 소비에 들어가 있어요.`}),
     el('p',{class:'stt '+(bad?'dn':'up')},el('span',{'aria-hidden':'true',text:bad?'!':'✓'}),r>1?'예산을 넘었어요':bad?'쓰는 속도가 빨라요':'적정 속도예요'),
-    isCur&&el('p',{class:'nt',text:left>0?`남은 ${dl}일 동안 하루 ${won(left/Math.max(1,dl))}씩 쓸 수 있어요`:`예산보다 ${won(-left)} 더 썼어요`})].filter(Boolean));
+    isCur&&(left>0?el('p',{class:'nt'},`남은 ${dl}일 동안 하루 `,el('b',{text:won(left/Math.max(1,dl))}),'씩 쓸 수 있어요',el('br'),el('small',{text:`(예산 ${won(B)} − 쓴 돈 ${won(spent)} = 남은 ${won(left)}) ÷ ${dl}일`})):el('p',{class:'nt dn',text:`예산보다 ${won(-left)} 더 썼어요`}))].filter(Boolean));
   countTo(big,r,v=>pct(v,0));info._v=r}
 
 /* ---------- 월별 막대 ---------- */
@@ -1364,5 +1364,6 @@ setTimeout(()=>{runAuto();index();
 </script>
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}had=true})}
 </script>
 </body></html>
