@@ -762,11 +762,34 @@ document.addEventListener('keydown',e=>{
 let lastY=scrollY;const SUPS=CSS.supports('animation-timeline: scroll()');
 addEventListener('scroll',()=>{const y=scrollY,h=$('#hdr');h.classList.toggle('cmp',y>24);if(y>200&&y-lastY>6)h.classList.add('hide');else if(lastY-y>4||y<200)h.classList.remove('hide');lastY=y;updFab();
   if(!SUPS)$('#prog').style.transform=`scaleX(${Math.min(1,y/Math.max(1,document.documentElement.scrollHeight-innerHeight))})`},{passive:true});
-let ptr=null;
-addEventListener('touchstart',e=>{if(scrollY<=0&&SH.state==='closed'&&$('#detail').hidden&&!EXP&&!drawerOn&&!e.target.closest('svg,.fg,input'))ptr={y:e.touches[0].clientY,d:0}},{passive:true});
-addEventListener('touchmove',e=>{if(!ptr)return;ptr.d=Math.max(0,e.touches[0].clientY-ptr.y);const p=$('#ptr');p.hidden=ptr.d<24;p.classList.toggle('ready',ptr.d>110);$('#ptrT').textContent=ptr.d>110?'놓으면 새로고침':'당겨서 새로고침';if(!rm())p.style.transform=`translateY(${Math.min(48,ptr.d*.3)}px)`},{passive:true});
-addEventListener('touchend',()=>{if(!ptr)return;const ok=ptr.d>110;ptr=null;const p=$('#ptr');p.hidden=true;p.style.transform='';if(ok)refresh()});
-function refresh(){skel(true);setTimeout(()=>{runAuto();index();handover(render).then(()=>toast('새로고침했어요',{dur:2000}))},rm()?0:450)}
+/* ---------- 당겨서 새로고침: 화면이 끌려 내려왔다 튀어 오르고, 위에서 골드 물결이 퍼져요 ---------- */
+let ptr=null,PTB=false;const PT=96;
+const ptrMove=()=>[$('#hdr'),$('main')];
+function ptrPull(d){const y=Math.min(140,d*.5),k=Math.min(1,y/PT),p=$('#ptr');p.style.transition='';
+  if(!rm())ptrMove().forEach(n=>{n.classList.add('pull');n.classList.remove('pback');n.style.transform=y?`translateY(${y}px)`:''});
+  p.style.opacity=Math.min(1,y/32);p.style.transform=`translateY(${y/2-32}px) scale(${.6+.4*k}) rotate(${k*180}deg)`;
+  p.querySelector('.pr1').setAttribute('stroke-dashoffset',75.4*(1-k));
+  const ready=y>=PT;if(ready!==p.classList.contains('ready')){p.classList.toggle('ready',ready);if(ready&&navigator.vibrate)navigator.vibrate(8)}
+  $('#ptrT').textContent=ready?'놓으면 새로고침':''}
+function ptrBack(spin){const p=$('#ptr');ptrMove().forEach(n=>{n.classList.remove('pull');n.classList.add('pback');n.style.transform=spin&&!rm()?'translateY(-8px)':'';if(spin&&!rm())setTimeout(()=>{n.style.transform=''},180);setTimeout(()=>n.classList.remove('pback'),720)});
+  p.style.transition='transform 420ms var(--e),opacity 260ms var(--e)';if(spin){p.classList.add('spin');p.style.transform=`translateY(${$('#hdr').offsetHeight}px) scale(1)`;p.style.opacity=1}else{p.style.opacity=0;p.style.transform='translateY(-56px) scale(.6)'}}
+function ptrDone(){const p=$('#ptr');p.classList.remove('spin','ready');p.style.transition='transform 260ms var(--e),opacity 260ms var(--e)';p.style.opacity=0;p.style.transform='translateY(-56px) scale(.6)';setTimeout(()=>{p.style.transition=''},300)}
+// 위 가운데에서 골드 고리 두 겹과 네이비 빛이 퍼지고, 빛줄기가 부채꼴로 흩어져요
+function ripple(){if(rm())return Promise.resolve();const fx=clear($('#ptrFx')),top=($('#hdr').getBoundingClientRect().bottom||0)+'px';
+  const mk=c=>{const i=el('i',{class:c});i.style.top=top;fx.append(i);return i};
+  const r3=mk('r3'),r1=mk('r1'),r2=mk('r2'),E='cubic-bezier(.2,.8,.2,1)';
+  const rays=Array.from({length:9},(_,k)=>{const b=el('b');b.style.top=top;fx.append(b);const a=-64+k*16;return b.animate([{transform:`rotate(${a}deg) scaleY(0)`,opacity:0},{transform:`rotate(${a}deg) scaleY(1)`,opacity:.7,offset:.4},{transform:`rotate(${a}deg) scaleY(1.2) translateY(20vh)`,opacity:0}],{duration:900,delay:60+Math.abs(k-4)*30,easing:E,fill:'both'})});
+  const an=[r3.animate([{transform:'scale(0)',opacity:.9},{transform:'scale(.7)',opacity:0}],{duration:900,easing:E,fill:'both'}),
+    r1.animate([{transform:'scale(0)',opacity:1},{transform:'scale(1)',opacity:0}],{duration:1100,easing:E,fill:'both'}),
+    r2.animate([{transform:'scale(0)',opacity:1},{transform:'scale(1)',opacity:0}],{duration:1100,delay:140,easing:E,fill:'both'}),...rays];
+  return Promise.all(an.map(x=>x.finished.catch(()=>{}))).then(()=>clear(fx))}
+addEventListener('touchstart',e=>{if(PTB||scrollY>0||SH.state!=='closed'||!$('#detail').hidden||EXP||drawerOn||POP||e.target.closest('svg,.fg,input,.calvp,.pop,dialog'))return;ptr={y:e.touches[0].clientY,x:e.touches[0].clientX,d:0}},{passive:true});
+addEventListener('touchmove',e=>{if(!ptr)return;const t=e.touches[0];if(!ptr.d&&Math.abs(t.clientX-ptr.x)>Math.abs(t.clientY-ptr.y)){ptr=null;return}if(scrollY>0){ptrPull(0);ptr=null;return}ptr.d=Math.max(0,t.clientY-ptr.y);ptrPull(ptr.d)},{passive:true});
+function ptrEnd(){if(!ptr)return;const ok=Math.min(140,ptr.d*.5)>=PT;ptr=null;ptrBack(ok);if(ok)refresh();else $('#ptrT').textContent=''}
+addEventListener('touchend',ptrEnd);addEventListener('touchcancel',ptrEnd);
+function refresh(){if(PTB)return;PTB=true;$('#ptrT').textContent='새로고침하는 중';
+  try{navigator.serviceWorker?.getRegistration?.().then(r=>r&&r.update()).catch(()=>{})}catch(e){}
+  setTimeout(()=>{ripple();skel(true);setTimeout(()=>{runAuto();index();handover(render).then(()=>{ptrDone();PTB=false;toast('새로고침했어요',{dur:2000})})},rm()?0:520)},rm()?0:200)}
 function skel(on){$('#skel').hidden=!on;$('#grid').hidden=on}
 // 스켈레톤 블록이 실제 카드 자리·크기로 옮겨 가며 바뀌어요
 let HO=false;
@@ -793,7 +816,7 @@ RMQ.addEventListener('change',()=>render());
 applyTheme();buildStatic();
 setTimeout(()=>{runAuto();index();
   const nSk=$$('#skel>.sk').length;$$('#grid>.card').forEach((c,i)=>{if(i>=nSk)c.classList.add('rv')});
-  handover(render);
+  handover(render);setTimeout(ripple,150);
   renderList({stagger:true});renderCal(true);
   if(!CSS.supports('animation-timeline: view()')&&!rm()){document.documentElement.classList.add('io');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});$$('.rv').forEach(n=>io.observe(n))}
   ['#calGrid','#mainSvg','#donutSvg','#assetSvg','#projSvg','#gaugeSvg','.spk'].forEach(s=>$$(s).forEach(n=>ro.observe(n)));ro.observe($('#donutSvg').parentElement);
