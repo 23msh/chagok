@@ -187,6 +187,7 @@ h2{font-size:18px;font-weight:700;line-height:1.3}
 .band{fill:color-mix(in srgb,var(--good) 10%,transparent)}
 .bandt{fill:var(--good);font-size:13px;font-weight:600}
 .bud{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 4}
+.bud.xb{stroke:var(--inc);stroke-dasharray:3 3;stroke-width:2}
 .budt{fill:var(--ink);font-size:13px;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px}
 .cmpl{fill:none;stroke:var(--ink2);stroke-width:2;stroke-dasharray:4 4}
 .cmpd{fill:var(--card);stroke:var(--ink2);stroke-width:2}
@@ -679,7 +680,10 @@ function migrate(){try{const r=localStorage.getItem(OLDKEY);if(!r)return null;co
 let S=load();
 if(!S){S=migrate()||freshState();save()}
 S.set={...DEF_SET,...S.set};S.notes=S.notes||[];S.auto=S.auto||{};S.tx.forEach((t,i)=>{if(t.c==null)t.c=i});
-const budgetOf=()=>S.set.budget;
+// 월급 = 자동 기록된 월급 또는 메모에 '월급'이 들어간 수입. 그 밖의 수입은 그 달 생활비 예산에 더해요.
+const isSalary=t=>t.type==='in'&&(!!t.auto||/월급/.test(t.memo||''));
+function extraIn(p){let x=0;for(const t of (IDX.get(p)||[]))if(t.type==='in'&&!isSalary(t))x+=t.amt;return x}
+const budgetOf=p=>S.set.budget+(p?extraIn(p):0);
 function runAuto(){if(!S.set.auto)return 0;let n=0;
   for(const p of pRange(START_P,CUR>END_P?END_P:CUR)){if(S.auto[p])continue;const d=ymd(pStart(p));if(d>TODAYS)continue;
     S.tx.push({id:nid(),date:d,type:'in',amt:S.set.salary,cat:'',memo:`${+p.slice(5)}월 월급`,auto:1,c:Date.now()+n});
@@ -797,7 +801,7 @@ const dayOut=d=>{let o=0,i=0,n=0;for(const t of txOf(periodOf(d)))if(t.date===d&
 function calCompact(v){return nf.format(v)}
 function calFit(g){for(const sp of $$('.ca,.ci',g)){sp.style.fontSize='';const cell=sp.parentElement,cs=getComputedStyle(cell),avail=cell.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(avail<=0)continue;let fs=parseFloat(getComputedStyle(sp).fontSize);while(sp.scrollWidth>avail&&fs>8){fs-=.5;sp.style.fontSize=fs+'px'}}}
 const calOut=(v,n)=>el('span',{class:'ca',text:'-'+calCompact(v,n)}),calIn=(v,n)=>el('span',{class:'ci',text:'+'+calCompact(v,n)});
-function renderCal(anim){const p=F.calP||refP();F.calP=p;const g=clear($('#calGrid')),st=pStart(p),n=pDays(p),narrow=g.clientWidth<520,daily=S.set.budget/n,MAX=ymd(pEnd(END_P));
+function renderCal(anim){const p=F.calP||refP();F.calP=p;const g=clear($('#calGrid')),st=pStart(p),n=pDays(p),narrow=g.clientWidth<520,daily=budgetOf(p)/n,MAX=ymd(pEnd(END_P));
   $('#calT').textContent=`${calMonth(p)} 기간 달력 (${pSpan(p)})`;
   $('#calPrev').disabled=p<=START_P;$('#calNext').disabled=p>=END_P;
   WD.forEach((w,i)=>g.append(el('div',{class:'cwd'+(i===0?' sun':''),role:'columnheader',text:w})));
@@ -872,17 +876,18 @@ function spark(wrap,keys,vals,id,fmt){
   svg.addEventListener('pointerleave',()=>{syncHover(null);tipHide()})}
 
 /* ---------- 예산 게이지 ---------- */
-function renderGauge(){const p=refP(),wrap=$('#gaugeSvg'),info=$('#gaugeInfo');const spent=agg(p).o,B=budgetOf(),r=B?spent/B:0;const n=pDays(p),isCur=p===CUR,day=isCur?dayOff(TODAYS)+1:n,ep=day/n;
+function renderGauge(){const p=refP(),wrap=$('#gaugeSvg'),info=$('#gaugeInfo');const spent=agg(p).o,ex=extraIn(p),B=budgetOf(p),r=B?spent/B:0;const n=pDays(p),isCur=p===CUR,day=isCur?dayOff(TODAYS)+1:n,ep=day/n;
   const W=Math.min(wrap.clientWidth||240,300),R=W/2-8,cx=W/2,cy=R+8,r0=R*.7,A=a=>-Math.PI/2+a*Math.PI;clear(wrap);
   const bad=r>1||r>ep+.1;
   wrap.append(el('svg',{width:W,height:R+16,'aria-hidden':'true'},el('path',{d:arc(cx,cy,r0,R,A(0),A(1)),class:'gtr'}),r>0&&el('path',{d:arc(cx,cy,r0,R,A(0),A(Math.min(1,r))),class:'gfl'+(bad?' bad':'')}),el('line',{x1:cx+(r0-8)*Math.sin(A(ep)),y1:cy-(r0-8)*Math.cos(A(ep)),x2:cx+(R+6)*Math.sin(A(ep)),y2:cy-(R+6)*Math.cos(A(ep)),class:'gmk'})));
   const big=el('span',{class:'kv2'});big._v=info._v;
   const left=B-spent,dl=isCur?n-dayOff(TODAYS):0;
-  clear(info).append(el('div',{class:'gbig'},big,el('span',{class:'lab',text:'예산 소진'})),
+  clear(info).append(...[el('div',{class:'gbig'},big,el('span',{class:'lab',text:'예산 소진'})),
     el('p',{text:`${won(spent)} / ${won(B)}`}),
+    ex>0&&el('p',{class:'note'},'기본 예산 ',el('b',{text:won(S.set.budget)}),' + 월급 외 수입 ',el('b',{class:'inc',text:'+'+won(ex)}),` = ${won(B)}. 들어온 만큼 더 쓸 수 있어요.`),
     el('p',{class:'nt',text:`기간 경과 ${pct(ep,0)} · ${n}일 중 ${day}일째 (검은 눈금)`}),txOf(p).some(t=>t.pre)&&el('p',{class:'note',text:`19일 전에 쓴 ${won(PRE_SPENT)} (₩650,000 → ₩549,125)도 소비에 들어가 있어요.`}),
     el('p',{class:'stt '+(bad?'dn':'up')},el('span',{'aria-hidden':'true',text:bad?'!':'✓'}),r>1?'예산을 넘었어요':bad?'쓰는 속도가 빨라요':'적정 속도예요'),
-    isCur&&el('p',{class:'nt',text:left>0?`남은 ${dl}일 동안 하루 ${won(left/Math.max(1,dl))}씩 쓸 수 있어요`:`예산보다 ${won(-left)} 더 썼어요`}));
+    isCur&&el('p',{class:'nt',text:left>0?`남은 ${dl}일 동안 하루 ${won(left/Math.max(1,dl))}씩 쓸 수 있어요`:`예산보다 ${won(-left)} 더 썼어요`})].filter(Boolean));
   countTo(big,r,v=>pct(v,0));info._v=r}
 
 /* ---------- 월별 막대 ---------- */
@@ -908,9 +913,9 @@ function drawMain(){
   const tot=cols.reduce((a,c)=>a+c.t,0),nDone=F.drill?Math.max(1,Math.min(cols.length,F.drill===CUR?dayOff(TODAYS)+1:cols.length)):Math.max(1,cols.filter(c=>c.p<=CUR).length);
   const sumEl=clear($('#mainSum'));sumEl.append('합계 ',el('b',{text:won(tot)}),` · ${F.drill?'하루':'월'} 평균 ${won(tot/nDone)}`);
   if(!cols.length)return;
-  const bud=F.drill?S.set.budget/pDays(F.drill):S.set.budget;
+  const bud=F.drill?budgetOf(F.drill)/pDays(F.drill):S.set.budget;
   const m={l:64,r:16,t:24,b:32},pw=W-m.l-m.r,ph=H-m.t-m.b;
-  const ymax=F.pct?1:nice(Math.max(bud*1.15,...cols.map(c=>c.t)));
+  const ymax=F.pct?1:nice(Math.max(bud*1.15,...cols.map(c=>c.t),...(F.drill?[]:cols.map(c=>budgetOf(c.p)*1.05))));
   const y=v=>m.t+ph-(v/ymax)*ph,bw=pw/cols.length,barW=Math.max(3,Math.min(44,bw*.62)),cx=i=>m.l+bw*i+bw/2;
   const svg=el('svg',{width:W,height:H,class:'mc',tabindex:'0',role:'img','aria-label':`${F.drill?pLabelY(F.drill)+' 일별':'월별'} 소비 막대 차트. 좌우 방향키로 달을 옮기고${F.drill?'':', Enter로 그 달을 자세히 봐요'}.`});
   const ax=el('g',{class:'axis'});for(let i=0;i<=4;i++){const v=ymax*i/4;ax.append(el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),class:'gl'}),el('text',{x:m.l-8,y:y(v)+4,'text-anchor':'end',text:F.pct?pct(v,0):v?axS(v):'0'}))}svg.append(ax);
@@ -922,6 +927,7 @@ function drawMain(){
     bars.append(el('rect',{x:cx(i)-barW/2,y:y1,width:barW,height:Math.max(1,h>4?h-2:h),rx:Math.min(4,barW/4),class:'seg'+(sel.size&&!sel.has(s)?' dim':''),'data-d':dim,'data-s':s,style:{fill:colorOf(dim,s)},onclick:e=>{e.stopPropagation();cross(dim,s,e.ctrlKey||e.metaKey)}}))})});
   svg.append(bars);
   if(!F.pct){svg.append(el('text',{x:m.l+8,y:y(bud*.8)-8,class:'bandt',text:'적정 범위'}),el('line',{x1:m.l,x2:W-m.r,y1:y(bud),y2:y(bud),class:'bud'}),el('text',{x:W-m.r,y:y(bud)-8,'text-anchor':'end',class:'budt',text:(F.drill?'하루 예산 ':'월 예산 ')+won(bud)}))}
+  if(!F.drill&&!F.pct)cols.forEach((c,i)=>{const b=budgetOf(c.p);if(b>bud)svg.append(el('line',{x1:m.l+bw*i+4,x2:m.l+bw*(i+1)-4,y1:y(b),y2:y(b),class:'bud xb'}))});
   const step=Math.max(1,Math.ceil(cols.length/Math.max(1,Math.floor(pw/44))));
   cols.forEach((c,i)=>{if(i%step)return;svg.append(el('text',{x:cx(i),y:H-8,'text-anchor':'middle',class:'xl'+(F.drill?'':' xlb'),text:c.label,onclick:()=>{if(!F.drill)drill(c.p)}}))});
   const vl=el('line',{y1:m.t,y2:m.t+ph,class:'xh'}),hl=el('line',{x1:m.l,x2:W-m.r,class:'xh'}),yb=el('rect',{x:0,width:m.l-4,height:20,rx:4,class:'ylb'}),yt=el('text',{x:m.l-8,'text-anchor':'end',class:'ylt'});
@@ -929,7 +935,7 @@ function drawMain(){
   const showX=(i,my)=>{if(i==null||i<0||i>=cols.length){xg.style.opacity=0;return}xg.style.opacity=1;vl.setAttribute('x1',cx(i));vl.setAttribute('x2',cx(i));const on=my!=null;[hl,yb,yt].forEach(n=>n.style.opacity=on?1:0);if(on){hl.setAttribute('y1',my);hl.setAttribute('y2',my);yb.setAttribute('y',my-10);yt.setAttribute('y',my+5);const v=ymax*(1-(my-m.t)/ph);yt.textContent=F.pct?pct(v,0):axS(v)}};
   const tipFor=i=>{const c=cols[i],r=[el('b',{text:c.lab2})];vis.forEach(s=>{if(c.v[s])r.push(tipRow(s,(F.pct?pct(c.v[s]/(c.t||1),0)+' · ':'')+won(c.v[s]),colorOf(dim,s)))});
     r.push(tipRow('합계',won(c.t),null,'tt'));
-    {const B=bud;r.push(tipRow(c.t>B?'예산 초과':'예산까지 남음',won(Math.abs(B-c.t)),null,c.t>B?'dn':'up'))}
+    {const B=F.drill?bud:budgetOf(c.p);r.push(tipRow(c.t>B?'예산 초과':'예산까지 남음',won(Math.abs(B-c.t)),null,c.t>B?'dn':'up'))}
     if(c.p>CUR&&!F.drill)r.push(el('small',{text:'아직 오지 않은 달이에요'}));
     const nt=!F.drill&&S.notes.find(n=>n.p===c.p);if(nt)r.push(el('div',{class:'tnote',text:`${nt.label}: ${nt.memo||''}`}));
     if(!F.drill)r.push(el('small',{text:'막대 조각을 누르면 필터 · 빈 곳을 누르면 그 달 자세히'}));return r};
@@ -1017,7 +1023,7 @@ function computeProj(){const b=bal(CUR),days=Math.max(1,Math.round((TODAY-pd(STA
   let out=0;for(const t of S.tx)if(live(t)&&t.type==='out'&&!t.pre&&t.date>=START&&t.date<=TODAYS)out+=t.amt;
   const enough=days>=7,perDay=out/days,mon=k=>enough?perDay*pDays(k):S.set.budget;
   const keys=allPeriods(),mk=f=>{let net=b.net;const res=[];for(const k of keys){if(k<CUR){res.push({k,net:bal(k).net,act:true});continue}
-      if(k===CUR){const dl=Math.max(0,Math.round((pEnd(k)-TODAY)/864e5));net-=(enough?perDay*dl:Math.max(0,S.set.budget-agg(k).o))*f;res.push({k,net,act:false});continue}
+      if(k===CUR){const dl=Math.max(0,Math.round((pEnd(k)-TODAY)/864e5));net-=(enough?perDay*dl:Math.max(0,budgetOf(k)-agg(k).o))*f;res.push({k,net,act:false});continue}
       net+=S.set.salary-mon(k)*f;res.push({k,net,act:false})}return res};
   const mid=mk(1),lo=mk(1.3),hi=mk(.7);PJ={mid,lo,hi,perDay,enough};return PJ}
 function renderProj(){const P=computeProj(),out=clear($('#projOut')),last=P.mid.at(-1),gi=P.mid.findIndex(x=>x.net>=S.set.goal);
@@ -1229,7 +1235,7 @@ function openSettings(){const s=S.set;const catBox=el('div',{class:'chips'});let
     for(const [k,o] of Object.entries(f))s[k]=o.v;s.cats=cats;s.auto=autoV;s.memo=memo.value;
     runAuto();save();closeDlg(dlg);render();toast('설정을 저장했어요',{dur:3000})}});
   openDialog('설정',el('div',{class:'accl'},
-    ...accSec('예산과 월급',numField('sBud','한 달 생활비 예산 (원)',s.budget),numField('sSal','월급 (원, 매달 10일)',s.salary),numField('sSave','한 달 저축 목표 (원)',s.saveAmt),el('p',{class:'cap',text:'저축은 따로 기록하지 않아요. 월급에서 쓰고 남은 돈이 그대로 저축이에요.'})),
+    ...accSec('예산과 월급',numField('sBud','한 달 생활비 예산 (원)',s.budget),el('p',{class:'cap',text:'월급이 아닌 수입(용돈, 환급 등)을 기록하면 그 달 예산에 그만큼 더해져요.'}),numField('sSal','월급 (원, 매달 10일)',s.salary),numField('sSave','한 달 저축 목표 (원)',s.saveAmt),el('p',{class:'cap',text:'저축은 따로 기록하지 않아요. 월급에서 쓰고 남은 돈이 그대로 저축이에요.'})),
     ...accSec('기존 자산',el('p',{class:'cap',text:'12월 19일 기준으로 이미 가지고 있던 돈이에요 (이번 달 월급에서 남은 ₩549,125는 빼고).'}),numField('sSv','기존 자산 (원)',s.startSave)),
     ...accSec('저축 목표',numField('sGoal','목표 순자산 (원)',s.goal)),
     ...accSec('카테고리',catBox,el('div',{class:'amtw'},newCat,el('button',{class:'btn sec',type:'button',text:'추가',onclick:addCat}))),
