@@ -638,7 +638,7 @@ function closeDetail(quick){const panel=$('#detail');if(panel.hidden)return;cons
 const SH={el:$('#sheet'),y:0,state:'closed',ret:null};
 const AF={};function resetAF(){Object.assign(AF,{type:'out',amt:'',date:TODAYS<START?START:TODAYS>MAXD?MAXD:TODAYS,cat:S.set.cats[0]||'',catMan:false,wo:0,memo:''})}
 const snapY=s=>{const H=SH.el.offsetHeight;return s==='full'?0:s==='half'?Math.round(H*.42):H};
-function setSheet(s,anim=true,dur){const e=SH.el,was=SH.state;
+function setSheet(s,anim=true,dur){const e=SH.el,was=SH.state;if(was==='closed'&&s!=='closed')lockBody(true);else if(was!=='closed'&&s==='closed')lockBody(false);
   if(s!=='closed'&&was==='closed'){e.style.visibility='visible';e.classList.remove('anim');e.style.transform=`translateY(${e.offsetHeight}px)`;void e.offsetWidth}
   e.classList.toggle('anim',anim&&!rm());e.style.transitionDuration=(dur||(s==='closed'?225:300))+'ms';e.style.transitionTimingFunction=dur&&s==='closed'?'cubic-bezier(.5,0,.75,.2)':'';
   const y=snapY(s);SH.y=y;SH.state=s;e.style.transform=`translateY(${y}px)`;syncScrim();if(s!=='closed'){const sb=$('#sheetBody');sb.style.maxHeight=Math.max(120,e.offsetHeight-y-sb.offsetTop)+'px'}
@@ -727,17 +727,19 @@ function syncScrim(){$('#scrim').classList.toggle('on',SH.state!=='closed'||!$('
 $('#scrim').addEventListener('click',()=>closeTop());
 function closeTop(){if(POP){closePop();return true}if(!$('#detail').hidden){closeDetail();return true}if(SH.state!=='closed'){setSheet('closed');return true}if(EXP){collapse(EXP);return true}if(drawerOn){closeDrawer();return true}return false}
 /* 확대창: 아래에서 올라오고, 뒤 화면은 완전히 고정. 확대창 안에서만 스크롤 */
-let LOCKY=0;
-function lockBody(on){const bs=document.body.style;
-  if(on){LOCKY=scrollY;Object.assign(bs,{position:'fixed',top:-LOCKY+'px',left:'0',right:'0',width:'100%'})}
-  else{Object.assign(bs,{position:'',top:'',left:'',right:'',width:''});scrollTo({top:LOCKY,behavior:'instant'})}}
-// 확대창 밖이거나, 확대창이 스크롤할 내용이 없으면 손가락으로 끌어도 아무것도 움직이지 않게
+/* 아래에서 올라오는 창(기록 입력창·확대창)이 열린 동안 뒤 화면은 완전히 고정 */
+function lockBody(on){const bs=document.body.style,n=lockBody.n||0;
+  if(on){lockBody.n=n+1;if(n)return;lockBody.y=scrollY;Object.assign(bs,{position:'fixed',top:-lockBody.y+'px',left:'0',right:'0',width:'100%'})}
+  else{if(!n)return;lockBody.n=n-1;if(n>1)return;Object.assign(bs,{position:'',top:'',left:'',right:'',width:''});scrollTo({top:lockBody.y||0,behavior:'instant'})}}
+// 열린 창 밖을 끌거나, 창 안에 스크롤할 내용이 없거나 끝에 닿았으면 아무것도 움직이지 않게
 let xpY=0;
-addEventListener('touchstart',e=>{if(EXP)xpY=e.touches[0].clientY},{passive:true});
-addEventListener('touchmove',e=>{if(!EXP||e.touches.length>1)return;
-  if(!EXP.contains(e.target)){e.preventDefault();return}
-  const max=EXP.scrollHeight-EXP.clientHeight,dy=e.touches[0].clientY-xpY;
-  if(max<=1||(dy>0&&EXP.scrollTop<=0)||(dy<0&&EXP.scrollTop>=max-1))e.preventDefault()},{passive:false});
+const openBox=()=>EXP||(SH.state!=='closed'?$('#sheetBody'):null);
+addEventListener('touchstart',e=>{if(openBox())xpY=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{const box=openBox();if(!box||e.touches.length>1)return;
+  if(!EXP&&e.target.closest('#shGrab'))return;
+  if(!box.contains(e.target)){e.preventDefault();return}
+  const max=box.scrollHeight-box.clientHeight,dy=e.touches[0].clientY-xpY;
+  if(max<=1||(dy>0&&box.scrollTop<=0)||(dy<0&&box.scrollTop>=max-1))e.preventDefault()},{passive:false});
 function expand(card){if(EXP)return collapse(EXP);const r=card.getBoundingClientRect(),ph=el('div',{class:'ph '+[...card.classList].filter(c=>/^(sp\d|r2)$/.test(c)).join(' '),style:{height:r.height+'px'}});card.before(ph);card._ph=ph;
   lockBody(true);card.classList.add('big');card.scrollTop=0;EXP=card;syncScrim();
   const b=$('.xp',card);b.setAttribute('aria-expanded','true');b.setAttribute('aria-label','작게 보기');b.dataset.tip='작게 보기';
