@@ -198,16 +198,8 @@ const fmtRange=()=>F.range[0]===F.range[1]?pLabelY(F.range[0]):`${F.range[0].rep
 function renderHeader(){const left=CUR>END_P?0:pRange(CUR,END_P).length;
   $('#hsubT').textContent='12월 19일부터 기록 · ';$('#hsubE').textContent=`${mdY(END_D)}까지`;$('#endBtn').setAttribute('aria-label',`목표 날짜 바꾸기, 지금 ${mdY(END_D)}`);$('#endBtn').dataset.tip='목표 날짜 바꾸기';
   $('#dday').textContent=CUR>END_P?'기록 기간이 끝났어요':`${left}개월째 남음`}
-function renderChips(){const box=clear($('#chips'));
-  const add=(kind,label,onx)=>box.append(el('button',{class:'fchip '+(kind==='고정'?'fix':'tmp'),type:'button','aria-label':`${kind} 필터 ${label} 지우기`,onclick:()=>{onx();render();($('#chips button')||$('#rangeBtn')).focus()}},el('span',{class:'k',text:kind}),el('span',{text:label}),el('span',{'aria-hidden':'true',text:'×'})));
-  if(F.drill)add('고정',pLabelY(F.drill)+' 자세히',()=>{F.drill=null});
-  for(const d of DIMS)for(const v of F.cross[d])add('임시',`${DIMN[d]}: ${v}`,()=>F.cross[d].delete(v));
-  if(F.q)add('임시','검색: '+F.q,()=>{F.q='';$('#q').value=''});
-  if(F.type!=='all')add('임시','구분: '+TYPEN[F.type],()=>{F.type='all'});
-  if(F.uncat)add('임시','미분류만',()=>{F.uncat=false});
-  for(const h of F.hidden)add('임시','숨김: '+h.split(':')[1],()=>F.hidden.delete(h));
-  if(box.childElementCount)box.append(el('button',{class:'btn ghost',type:'button',text:'모두 지우기',onclick:()=>{clearAll();$('#rangeBtn').focus()}}));
-  $('#chipsWrap').hidden=!box.childElementCount}
+// 헤더의 '적용된 필터' 줄은 없앴어요. 필터는 기록 내역의 버튼에서 바로 보여요
+function renderChips(){}
 function clearAll(){DIMS.forEach(d=>F.cross[d].clear());F.q='';$('#q').value='';F.type='all';F.uncat=false;F.hidden.clear();F.drill=null;F.range=defRange();render()}
 /* ---------- 달력 ---------- */
 F.calP=null;
