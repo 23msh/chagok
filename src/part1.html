@@ -448,7 +448,8 @@ input[type=range]{width:100%;height:48px;margin:0;accent-color:var(--acc);cursor
 .row{position:relative;border-radius:14px;overflow:hidden}
 .act{position:absolute;inset:0;display:flex;align-items:center;padding:0 24px;font-weight:800;color:#fff;opacity:0;border-radius:14px}
 .act-r{background:#b3261e;justify-content:flex-end}
-.row.sw[data-dir=r] .act-r{opacity:1}
+.row.swp[data-dir=r] .act-r{opacity:1}
+.row.swp .rmain,.row.swp .rmain:active{transform:none}
 .fg{position:relative;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;touch-action:pan-y}
 .rmain{flex:1;display:flex;align-items:center;gap:16px;min-height:48px;padding:0 8px;border:0;background:none;text-align:left;cursor:pointer;border-radius:10px;transition:transform 160ms var(--sp)}
 .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;flex:none;background:color-mix(in srgb,var(--c) 22%,var(--card));box-shadow:inset 0 0 0 2px var(--c);color:var(--ink)}
