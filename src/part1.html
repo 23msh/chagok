@@ -19,7 +19,7 @@
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:96px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
 button,input,select,textarea,output{font:inherit;color:inherit}
 h1,h2,h3,p,dl,dd,ol,ul{margin:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -335,6 +335,26 @@ input[type=range]{width:100%;height:48px;margin:0;accent-color:var(--acc);cursor
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .cwd{font-size:13px;font-weight:700;color:var(--ink2);padding-left:8px}
 .cwd.sun{color:var(--bad)}
+.calvp{position:relative;overflow:hidden;touch-action:pan-y;transition:height 320ms var(--e)}
+.calold{position:absolute;top:0;left:0;right:0;pointer-events:none}
+.hsub .nw{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.calb{width:48px;height:48px;margin:-16px -8px -16px -16px;display:inline-grid;place-items:center;border:0;background:none;color:var(--ink2);border-radius:12px;cursor:pointer}
+.calb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.calb:hover{color:var(--ink)}
+.calb[aria-expanded=true],.calb:active{color:var(--ink)}
+.mcal{display:grid;gap:16px;width:min(352px,calc(100vw - 48px))}
+.mch{display:flex;align-items:center}.mcv{font-size:18px}
+.mcn{display:flex;align-items:center;justify-content:space-between;gap:8px}.mct{font-size:16px}
+.mcvp{position:relative;overflow:hidden;touch-action:pan-y;transition:height 280ms var(--e)}
+.mcold{position:absolute;top:0;left:0;right:0;pointer-events:none}
+.mcg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+.mcw{font-size:12px;font-weight:700;color:var(--ink2);text-align:center;line-height:24px}.mcw.sun{color:var(--bad)}
+.mcd{height:48px;min-width:0;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink);border-radius:12px;cursor:pointer;font-variant-numeric:tabular-nums}
+.mcd:hover:not([disabled]){background:var(--soft)}
+.mcd.tdy{box-shadow:inset 0 0 0 1px var(--line)}
+.mcd.sel{background:var(--ink);color:var(--card)}
+.mcd[disabled]{color:var(--ink2);opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){.calvp,.mcvp{transition:none}}
 .cd{position:relative;min-height:80px;border-radius:12px;background:var(--soft);border:1px solid transparent;padding:8px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;text-align:left;font:inherit;color:inherit;overflow:hidden;transition:transform 160ms var(--e),background 160ms var(--e)}
 @media(hover:hover){.cd:not(:disabled):hover{background:var(--soft2)}}
 .cd:not(:disabled):active{transform:scale(.97)}
@@ -514,7 +534,7 @@ dialog.out{animation:dlgOut 165ms var(--e) forwards}
 <div id="prog" aria-hidden="true"></div>
 <header id="hdr"><div class="hin">
   <button id="menuBtn" class="ib" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="drawer"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></button>
-  <div class="ttl"><div class="tl1"><h1 class="brand"><svg class="bmark" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="27" width="28" height="8" rx="4" class="c1"/><rect x="9" y="17" width="26" height="8" rx="4" class="c2"/><rect x="5" y="7" width="24" height="8" rx="4" class="c3"/></svg><span class="bw">차곡</span><span class="btag" aria-hidden="true">CHAGOK<br>₩5,000,000</span><span class="sr">, 500만 원을 차곡차곡 모으는 가계부</span></h1><span id="dday" class="sbadge"></span></div><p id="hsub" class="hsub"></p></div>
+  <div class="ttl"><div class="tl1"><h1 class="brand"><svg class="bmark" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="27" width="28" height="8" rx="4" class="c1"/><rect x="9" y="17" width="26" height="8" rx="4" class="c2"/><rect x="5" y="7" width="24" height="8" rx="4" class="c3"/></svg><span class="bw">차곡</span><span class="btag" aria-hidden="true">CHAGOK<br>₩5,000,000</span><span class="sr">, 500만 원을 차곡차곡 모으는 가계부</span></h1><span id="dday" class="sbadge"></span></div><p id="hsub" class="hsub"><span id="hsubT"></span><span class="nw"><span id="hsubE"></span><button id="endBtn" class="calb" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7h12M5.5 1.5v3M10.5 1.5v3"/></svg></button></span></p></div>
   <button id="palBtn" class="ib" type="button" data-tip="명령 팔레트 (⌘K / Ctrl+K)" aria-label="명령 팔레트 열기" data-ic="search"></button>
 </div></header>
 <div id="ptr" hidden><span id="ptrT">당겨서 새로고침</span></div>
@@ -538,7 +558,7 @@ dialog.out{animation:dlgOut 165ms var(--e) forwards}
       <article id="cCal" class="card sp4" aria-labelledby="calT">
         <div class="ch calh"><h3 id="calT">달력</h3><span class="grow"></span><button id="calPrev" class="btn sec" type="button"><span class="ar l">←</span>이전 달</button><button id="calNext" class="btn sec" type="button">다음 달 <span class="ar">→</span></button></div>
         <p id="calSum" class="calsum" aria-live="polite"></p>
-        <div id="calGrid" class="cal" role="grid" aria-labelledby="calT"></div>
+        <div id="calVp" class="calvp"><div id="calGrid" class="cal" role="grid" aria-labelledby="calT"></div></div>
         <p class="cap">하루에 쓴 돈이 작게 적혀요. 하루를 0원으로 마치면 칭찬 스티커가 붙어요. 날짜를 누르면 그날 기록을 보거나 새로 적을 수 있어요.</p>
       </article>
       <div class="sect" id="secFlow"><span class="sn" aria-hidden="true">02</span><h2 tabindex="-1">이번 달 흐름</h2><span class="se" aria-hidden="true">CASH FLOW</span></div>
