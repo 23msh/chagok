@@ -924,13 +924,13 @@ const dayOut=d=>{let o=0,i=0,n=0;for(const t of txOf(periodOf(d)))if(t.date===d&
 function calCompact(v){return nf.format(v)}
 function calFit(g){for(const sp of $$('.ca,.ci',g)){sp.style.fontSize='';const cell=sp.parentElement,cs=getComputedStyle(cell),avail=cell.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(avail<=0)continue;let fs=parseFloat(getComputedStyle(sp).fontSize);while(sp.scrollWidth>avail&&fs>8){fs-=.5;sp.style.fontSize=fs+'px'}}}
 const calOut=(v,n)=>el('span',{class:'ca',text:'-'+calCompact(v,n)}),calIn=(v,n)=>el('span',{class:'ci',text:'+'+calCompact(v,n)});
-function renderCal(anim,dir){const p=F.calP||refP();F.calP=p;const old=dir&&!rm()?calSnap():null;const g=clear($('#calGrid')),st=pStart(p),n=pDays(p),narrow=g.clientWidth<520,daily=budgetOf(p)/n,MAX=END_D;
+function renderCal(anim,dir){let p=F.calP||refP();if(p>calMaxP())p=calMaxP();if(p<START_P)p=START_P;F.calP=p;const old=dir&&!rm()?calSnap():null;const g=clear($('#calGrid')),st=pStart(p),n=pDays(p),narrow=g.clientWidth<520,daily=budgetOf(p)/n,MAX=END_D;
   {const yr=String(pStart(p).getFullYear()),pv=addP(p,-1),nx=addP(p,1),mn=k=>String(+k.slice(5)),Y=$('#calY');
     $('#calT').textContent=`${calMonth(p)} 기간 달력 (${pSpan(p)})`;
     if(Y.textContent!==yr){const was=Y.textContent;Y.textContent=yr;if(was&&dir&&!rm())Y.animate([{transform:`translateY(${dir>0?10:-10}px)`,opacity:0},{transform:'none',opacity:1}],{duration:360,easing:EZ})}
     $('#calM').textContent=mn(p);$('#calPrev').textContent=mn(pv);$('#calNext').textContent=mn(nx);
     $('#calPrev').setAttribute('aria-label',`이전 달 ${pLabelY(pv)}`);$('#calNext').setAttribute('aria-label',`다음 달 ${pLabelY(nx)}`);
-    $('#calPrev').disabled=p<=START_P;$('#calNext').disabled=p>=END_P;
+    $('#calPrev').disabled=p<=START_P;$('#calNext').disabled=p>=calMaxP();
     if(dir&&!rm())$('#calMo').animate([{transform:`translateX(${dir*40}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:320,easing:EZ})}
   WD.forEach((w,i)=>g.append(el('div',{class:'cwd'+(i===0?' sun':''),role:'columnheader',text:w})));
   for(let i=0;i<st.getDay();i++)g.append(el('div',{'aria-hidden':'true'}));
@@ -960,7 +960,7 @@ function slideIn(old,g,dir){const vp=g.parentElement;vp.append(old);vp.style.hei
   const o={duration:320,easing:'cubic-bezier(.2,.8,.2,1)'},d=dir>0?1:-1;
   old.animate([{transform:'translateX(0)',opacity:1},{transform:`translateX(${-d*100}%)`,opacity:0}],o);
   g.animate([{transform:`translateX(${d*100}%)`,opacity:0},{transform:'translateX(0)',opacity:1}],o).finished.finally(()=>{old.remove();vp.style.height=''})}
-function calGo(dir){const nx=addP(F.calP||refP(),dir);if(nx<START_P||nx>END_P)return false;F.calP=nx;closePop(false);renderCal(true,dir);mainDir=dir>0?'inR':'inL';ANA=true;try{renderMainHead();drawMain();renderDonut();renderDonutAcc()}finally{ANA=false}return true}
+function calGo(dir){const nx=addP(F.calP||refP(),dir);if(nx<START_P||nx>calMaxP())return false;F.calP=nx;closePop(false);renderCal(true,dir);mainDir=dir>0?'inR':'inL';ANA=true;try{renderMainHead();drawMain();renderDonut();renderDonutAcc()}finally{ANA=false}return true}
 function calSwipe(vp,go){let sx=0,sy=0,id=null,moved=false;
   vp.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;id=e.pointerId;sx=e.clientX;sy=e.clientY;moved=false});
   vp.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(Math.abs(e.clientX-sx)>8)moved=true});
@@ -995,8 +995,8 @@ function openEndPick(anchor){if(POP&&POP.anchor===anchor){closePop();return}
   const go=dir=>{const nx=addP(view,dir);if(nx<minD.slice(0,7)||nx>END_MAX.slice(0,7))return;view=nx;draw(dir)};
   prev.onclick=()=>go(-1);next.onclick=()=>go(1);
   vp.addEventListener('click',e=>{const t=e.target.closest('.mcd');if(!t||t.disabled)return;const was=S.set.endDate,d=t.dataset.d;if(d===was){closePop();return}
-    S.set.endDate=d;setEnd();save();closePop();if(F.calP&&F.calP>END_P)F.calP=END_P;render();
-    toast(`목표 날짜를 ${mdY(d)}로 바꿨어요`,{undo:()=>{S.set.endDate=was;setEnd();save();if(F.calP&&F.calP>END_P)F.calP=END_P;render()}})});
+    S.set.endDate=d;setEnd();save();closePop();if(F.calP&&F.calP>calMaxP())F.calP=calMaxP();render();
+    toast(`목표 날짜를 ${mdY(d)}로 바꿨어요`,{undo:()=>{S.set.endDate=was;setEnd();save();if(F.calP&&F.calP>calMaxP())F.calP=calMaxP();render()}})});
   calSwipe(vp,go);
   const reset=END_D!==DEF_END&&el('button',{class:'btn ghost',type:'button',text:`처음 날짜(${mdY(DEF_END)})로`,onclick:()=>{const was=S.set.endDate;S.set.endDate=DEF_END;setEnd();save();closePop();render();toast(`목표 날짜를 ${mdY(DEF_END)}로 되돌렸어요`,{undo:()=>{S.set.endDate=was;setEnd();save();render()}})}});
   const box=el('div',{class:'mcal'},el('div',{class:'mch'},el('div',{class:'grp'},el('span',{class:'lab',text:'목표 날짜'}),el('b',{class:'mcv',text:mdY(END_D)})),el('span',{class:'grow'})),
@@ -1068,7 +1068,9 @@ function renderGauge(){const p=refP(),wrap=$('#gaugeSvg'),info=$('#gaugeInfo');c
 
 /* ---------- 월별 막대 ---------- */
 let mainDir='';
-const anaP=()=>{const p=F.calP||refP();return p<START_P?START_P:p>END_P?END_P:p};
+// 캘린더는 목표 날짜가 든 기간의 다음 기간까지 넘겨 볼 수 있어요
+const calMaxP=()=>addP(END_P,1);
+const anaP=()=>{const p=F.calP||refP(),mx=calMaxP();return p<START_P?START_P:p>mx?mx:p};
 function renderMainHead(){const P=anaP();$('#backBtn').hidden=true;$('#mainT').textContent=`${calMonth(P)} 기간 일별 소비 (${pSpan(P)})`;
   $$('#mainTabs .tab').forEach(b=>{const on=b.dataset.tab===F.tab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});moveInd();
   const ser=seriesOf(F.tab),leg=clear($('#mainLeg'));
