@@ -25,7 +25,7 @@ body{margin:0;min-height:100vh;background:
   radial-gradient(900px 480px at 100% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%),
   radial-gradient(700px 420px at 0 160px,color-mix(in srgb,var(--navy2) 9%,transparent),transparent 70%),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='48' viewBox='0 0 160 48'%3E%3Cpath d='M0 24c20-16 60-16 80 0s60 16 80 0' fill='none' stroke='%230b1f3a' stroke-opacity='.045' stroke-width='1'/%3E%3Cpath d='M0 36c20-16 60-16 80 0s60 16 80 0M0 12c20-16 60-16 80 0s60 16 80 0' fill='none' stroke='%23c9a227' stroke-opacity='.06' stroke-width='1'/%3E%3C/svg%3E"),
-  var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+  var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
 button,input,select,textarea,output{font:inherit;color:inherit}
 h1,h2,h3,p,dl,dd,ol,ul{margin:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -213,6 +213,7 @@ h2,.card h3{font-size:18px;font-weight:700;line-height:1.3}
 .xh{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3}
 .ylb{fill:var(--ink)}.ylt{fill:var(--bg);font-size:13px;font-weight:700}
 .mc{outline-offset:4px;touch-action:pan-y}
+#mainSvg .seg,#donutSvg .slice{cursor:default;pointer-events:none}
 .brb{fill:var(--soft2)}.brs{fill:color-mix(in srgb,var(--acc) 18%,transparent);stroke:var(--acc);stroke-width:1.5}
 .gtr{fill:var(--soft2)}.gfl{fill:var(--s1)}.gfl.bad{fill:var(--bad)}.gmk{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
 .wband{fill:color-mix(in srgb,var(--s1) 16%,transparent)}.wline{fill:none;stroke:var(--s1);stroke-width:2}
@@ -624,7 +625,7 @@ dialog.out{animation:dlgOut 165ms var(--e) forwards}
         <p id="mainSum" class="sum"></p>
         <div id="mainLeg" class="leg" role="group" aria-label="범례: 눌러서 숨기거나 보이기"></div>
         <div id="mainView"><div id="mainSvg" class="msv"></div></div>
-        <p class="cap">막대를 누르면 그 달의 일별 소비로 들어가요.</p>
+        <p class="cap">위 캘린더에서 달을 넘기면 그 달의 소비가 보여요.</p>
       </article>
       <article id="cDonut" class="card" aria-labelledby="donutT">
         <div class="ch"><h3 id="donutT">카테고리 비중</h3><span class="grow"></span><button class="ib xp" type="button" aria-label="크게 보기" aria-expanded="false" data-tip="크게 보기" data-ic="expand"></button></div>
