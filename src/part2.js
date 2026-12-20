@@ -842,11 +842,8 @@ function ptrDone(){const p=$('#ptr');p.classList.remove('spin','ready');p.style.
 // 위 가운데에서 골드 고리 두 겹과 네이비 빛이 퍼지고, 빛줄기가 부채꼴로 흩어져요
 function ripple(){if(rm())return Promise.resolve();const fx=clear($('#ptrFx')),top=($('#hdr').getBoundingClientRect().bottom||0)+'px';
   const mk=c=>{const i=el('i',{class:c});i.style.top=top;fx.append(i);return i};
-  const r3=mk('r3'),r1=mk('r1'),r2=mk('r2'),E='cubic-bezier(.2,.8,.2,1)';
-  const rays=Array.from({length:9},(_,k)=>{const b=el('b');b.style.top=top;fx.append(b);const a=-64+k*16;return b.animate([{transform:`rotate(${a}deg) scaleY(0)`,opacity:0},{transform:`rotate(${a}deg) scaleY(1)`,opacity:.7,offset:.4},{transform:`rotate(${a}deg) scaleY(1.2) translateY(20vh)`,opacity:0}],{duration:900,delay:60+Math.abs(k-4)*30,easing:E,fill:'both'})});
-  const an=[r3.animate([{transform:'scale(0)',opacity:.9},{transform:'scale(.7)',opacity:0}],{duration:900,easing:E,fill:'both'}),
-    r1.animate([{transform:'scale(0)',opacity:1},{transform:'scale(1)',opacity:0}],{duration:1100,easing:E,fill:'both'}),
-    r2.animate([{transform:'scale(0)',opacity:1},{transform:'scale(1)',opacity:0}],{duration:1100,delay:140,easing:E,fill:'both'}),...rays];
+  const f=mk('f0'),m=mk('f1'),E='cubic-bezier(.35,.3,.45,1)',K=o=>[{transform:'scale(0)',opacity:0},{transform:'scale(.12)',opacity:o,offset:.15},{transform:'scale(.6)',opacity:o*.6,offset:.6},{transform:'scale(1)',opacity:0}];
+  const an=[f.animate(K(.9),{duration:1900,easing:E,fill:'both'}),m.animate(K(1),{duration:1900,easing:E,fill:'both'})];
   return Promise.all(an.map(x=>x.finished.catch(()=>{}))).then(()=>clear(fx))}
 addEventListener('touchstart',e=>{if(PTB||scrollY>0||SH.state!=='closed'||!$('#detail').hidden||EXP||drawerOn||POP||e.target.closest('svg,.fg,input,.calvp,.pop,dialog'))return;ptr={y:e.touches[0].clientY,x:e.touches[0].clientX,d:0}},{passive:true});
 addEventListener('touchmove',e=>{if(!ptr)return;const t=e.touches[0];if(!ptr.d&&Math.abs(t.clientX-ptr.x)>Math.abs(t.clientY-ptr.y)){ptr=null;return}if(scrollY>0){ptrPull(0);ptr=null;return}ptr.d=Math.max(0,t.clientY-ptr.y);ptrPull(ptr.d)},{passive:true});
