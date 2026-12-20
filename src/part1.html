@@ -494,6 +494,43 @@ input[type=range]{width:100%;height:48px;margin:0;accent-color:var(--acc);cursor
 textarea.inp{padding:8px 16px;min-height:96px;resize:vertical}
 .amtw{display:flex;align-items:center;gap:8px}
 .amtw .inp{font-size:24px;font-weight:800}
+/* 기록 입력창 */
+.tsw{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tsb{min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink2);font-size:18px;font-weight:800;cursor:pointer;transition:background-color 160ms var(--e),color 160ms var(--e),border-color 160ms var(--e),transform 160ms var(--sp)}
+.tsb:active{transform:scale(.97)}
+.tsb.o{color:#2563eb}.tsb.i{color:#d32f2f}
+.tsb.o[aria-pressed=true]{background:#2563eb;border-color:#2563eb;color:#fff}
+.tsb.i[aria-pressed=true]{background:#d32f2f;border-color:#d32f2f;color:#fff}
+.amh{display:flex;align-items:center;gap:8px}
+.aitag{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:12px;background:var(--slabG,var(--soft));color:#3a2a00;font-size:12px;font-weight:800}
+.amb{font-size:28px;font-weight:800;letter-spacing:-.02em}.amb.o{color:var(--exp)}.amb.i{color:var(--inc)}.amb.nt{font-size:16px;font-weight:600;color:var(--ink2)}
+.amg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.amc{position:relative;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:16px;cursor:pointer;transition:transform 160ms var(--sp),background-color 160ms var(--e)}
+.amc:active{transform:scale(.95)}
+.amc[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.amc .hdot{position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--gold,#c9a227)}
+.amiw{display:flex;align-items:center;gap:8px;min-width:0}.amiw span{color:var(--ink2);font-weight:600}
+.inp.ami{min-width:0;padding:0 8px;text-align:right;font-weight:700;font-size:16px}
+.amnote{font-size:13px}
+.wk{display:grid;gap:8px}
+.wkh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wkn{font-size:22px;font-weight:700}.wkn:disabled{opacity:.3;cursor:default}
+.wkd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wdb{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-content:center;gap:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+.wdb .wdw{font-size:12px;color:var(--ink2)}.wdb b{font-size:16px}
+.wdb.su .wdw{color:var(--inc)}
+.wdb.td{border-color:var(--ink2);border-width:2px}
+.wdb[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}.wdb[aria-pressed=true] .wdw{color:inherit}
+.wdb:disabled{opacity:.3;cursor:default}
+.cauto{margin-left:8px;font-size:12px;font-weight:800;padding:0 8px;border-radius:8px;background:var(--soft2)}
+.cinw{display:flex;align-items:center;gap:8px}.cinw .nt{white-space:nowrap;font-size:14px}
+.inp.cin{max-width:200px;font-size:16px}
+.chint{font-size:13px}
+.chip[aria-pressed=true] .cauto{background:#ffffff33;color:inherit}
+#sheet .err:empty{display:none}
+/* 모바일에서 화면이 좌우로 밀리지 않게 */
+html,body{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
+#sheet,#sheet .sb{touch-action:pan-y;overscroll-behavior:contain;overflow-x:hidden}
 .err{color:var(--bad);font-weight:600;font-size:14px;min-height:1.4em}
 .inp[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
 .shake{animation:shake 350ms var(--e)}
