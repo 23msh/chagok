@@ -978,7 +978,7 @@ function slideIn(old,g,dir){const vp=g.parentElement;vp.append(old);vp.style.hei
   const o={duration:320,easing:'cubic-bezier(.2,.8,.2,1)'},d=dir>0?1:-1;
   old.animate([{transform:'translateX(0)',opacity:1},{transform:`translateX(${-d*100}%)`,opacity:0}],o);
   g.animate([{transform:`translateX(${d*100}%)`,opacity:0},{transform:'translateX(0)',opacity:1}],o).finished.finally(()=>{old.remove();vp.style.height=''})}
-function calGo(dir){const nx=addP(F.calP||refP(),dir);if(nx<START_P||nx>calMaxP())return false;F.calP=nx;closePop(false);renderCal(true,dir);mainDir=dir>0?'inR':'inL';ANA=true;try{renderMainHead();drawMain();renderDonut();renderDonutAcc()}finally{ANA=false}return true}
+function calGo(dir){const nx=addP(F.calP||refP(),dir);if(nx<START_P||nx>calMaxP())return false;F.calP=nx;closePop(false);renderCal(true,dir);mainDir=dir>0?'inR':'inL';ANA=true;try{renderKPIs();renderGauge();renderMainHead();drawMain();renderDonut();renderDonutAcc()}finally{ANA=false}return true}
 function calSwipe(vp,go){let sx=0,sy=0,id=null,moved=false;
   vp.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;id=e.pointerId;sx=e.clientX;sy=e.clientY;moved=false});
   vp.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(Math.abs(e.clientX-sx)>8)moved=true});
@@ -1035,20 +1035,22 @@ function deltaEl(cur,prev,good,rate,lab){
   const ok=Math.abs(d)<1e-9?null:(d>0)===(good>0);
   return el('span',{class:ok==null?'nt':ok?'up':'dn'},el('span',{'aria-hidden':'true',text:d>1e-9?'▲ ':d<-1e-9?'▼ ':'■ '}),`${lab} ${txt}`,el('span',{class:'sr',text:ok==null?'':ok?' 좋은 변화':' 나쁜 변화'}))}
 function renderKPIs(){
-  const p=refP(),isCur=p===CUR,cut=isCur?dayOff(TODAYS):99,pp=addP(p,-1),py=addP(p,-12),has=k=>IDX.has(k);
-  const lm=isCur?'지난달 같은 날 대비':'지난달 대비';
+  const p0=refP(),cut0=p0===CUR?dayOff(TODAYS):99,p=anaP(),isCur=p===CUR,fut=p>CUR,cut=isCur?dayOff(TODAYS):99,has=k=>IDX.has(k);
+  const mlab=isCur?'이번 달':calMonth(p);$('#secFlow h2').textContent=mlab+' 흐름';
   const keys=pRange(START_P,p>START_P?p:addP(START_P,1)).filter(k=>k<=END_P);
   const top=()=>{const v={};for(const t of txOf(p))if(t.type==='out'&&crossOk(t))v[catOf(t)]=(v[catOf(t)]||0)+t.amt;return Object.entries(v).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c,a])=>[c,won(a)])};
   const defs=[
-    {id:'kNet',lab:'순자산',f:(k,c)=>bal(k,c).net,g:1,fm:short,full:won,note:crossOn()?'카테고리 필터와 상관없이 전체 기준이에요':(()=>{const b=bal(CUR);return `기존 자산 ${won(b.base)} + 모은 돈 ${b.add>=0?'':'-'}${won(Math.abs(b.add))}`})(),back:()=>{const b=bal(p,cut);return[['기존 자산',won(b.base)],['모은 돈 (받은 돈 − 쓴 돈)',won(b.add)],['합계',won(b.net)],['기준',isCur?'오늘까지':pSpan(p)]]}},
-    {id:'kSpend',lab:(isCur?'이번 달':pLabelY(p))+' 소비',f:(k,c)=>agg(k,c,true).o,g:-1,fm:short,full:won,note:crossOn()?'필터 적용: '+DIMS.flatMap(d=>[...F.cross[d]]).join(', '):'',noSpark:1,back:()=>{const t=top();return t.length?t:[['소비','없음']]}},
-    {id:'kRate',lab:'저축률',f:(k,c)=>{const a=agg(k,c);return a.i?a.s/a.i:null},g:1,rate:1,fm:v=>pct(v),full:v=>pct(v,2),note:(()=>{const a=agg(p),x=extraIn(p)>0;return a.i?(a.s>=0?(x?`현재 ${won(a.s)} 저축`:`월급 ${won(a.i)} 중 ${won(a.s)} 저축`):`${x?'수입':'월급'}보다 ${won(-a.s)} 더 썼어요`):''})(),noSpark:1,noFirst:1,back:()=>{const a=agg(p,cut);return[['수입',won(a.i)],['소비',won(a.o)],['남은 돈',won(a.s)],['목표 저축',won(S.set.saveAmt)]]}},
-    {id:'kLeft',lab:'남은 생활비',f:(k,c)=>agg(k,c).s,g:1,fm:short,full:won,note:(()=>{const v=agg(p).s-S.set.saveAmt;return v>=0?`${short(S.set.saveAmt,true)} 저축하려면 ${won(v)} 더 쓸 수 있어요`:`${short(S.set.saveAmt,true)} 저축까지 ${won(-v)} 부족해요`})(),noSpark:1,noDelta:1,back:()=>{const a=agg(p),n=pDays(p),dl=isCur?n-dayOff(TODAYS):0,room=Math.max(0,a.s-S.set.saveAmt);return[['수입',won(a.i)],['소비',won(a.o)],['저축 목표',won(S.set.saveAmt)],['더 쓸 수 있는 돈',won(room)],['하루 가능',dl?won(room/dl)+` (${dl}일)`:'—']]}}];
-  for(const d of defs){const card=$('#'+d.id);const cur=d.f(p,cut),prev=pp>=START_P&&has(pp)?d.f(pp,cut):null;
+    {id:'kNet',lab:'순자산',f:(k,c)=>bal(k,c).net,g:1,fm:short,full:won,note:crossOn()?'카테고리 필터와 상관없이 전체 기준이에요':(()=>{const b=bal(CUR);return `기존 자산 ${won(b.base)} + 모은 돈 ${b.add>=0?'':'-'}${won(Math.abs(b.add))}`})(),back:()=>{const b=bal(p0,cut0);return[['기존 자산',won(b.base)],['모은 돈 (받은 돈 − 쓴 돈)',won(b.add)],['합계',won(b.net)],['기준',p0===CUR?'오늘까지':pSpan(p0)]]}},
+    {id:'kSpend',lab:mlab+' 소비',f:(k,c)=>agg(k,c,true).o,g:-1,fm:short,full:won,note:crossOn()?'필터 적용: '+DIMS.flatMap(d=>[...F.cross[d]]).join(', '):'',noSpark:1,back:()=>{const t=top();return t.length?t:[['소비','없음']]}},
+    {id:'kRate',lab:isCur?'저축률':mlab+' 저축률',f:(k,c)=>{const a=agg(k,c);return a.i?a.s/a.i:null},g:1,rate:1,fm:v=>pct(v),full:v=>pct(v,2),note:(()=>{const a=agg(p),x=extraIn(p)>0;return a.i?(a.s>=0?(x?`현재 ${won(a.s)} 저축`:`월급 ${won(a.i)} 중 ${won(a.s)} 저축`):`${x?'수입':'월급'}보다 ${won(-a.s)} 더 썼어요`):''})(),noSpark:1,noFirst:1,back:()=>{const a=agg(p,cut);return[['수입',won(a.i)],['소비',won(a.o)],['남은 돈',won(a.s)],['목표 저축',won(S.set.saveAmt)]]}},
+    {id:'kLeft',lab:isCur?'남은 생활비':mlab+' 남은 생활비',f:(k,c)=>agg(k,c).s,g:1,fm:short,full:won,note:(()=>{const v=agg(p).s-S.set.saveAmt;return v>=0?`${short(S.set.saveAmt,true)} 저축하려면 ${won(v)} 더 쓸 수 있어요`:`${short(S.set.saveAmt,true)} 저축까지 ${won(-v)} 부족해요`})(),noSpark:1,noDelta:1,back:()=>{const a=agg(p),n=pDays(p),dl=isCur?n-dayOff(TODAYS):0,room=Math.max(0,a.s-S.set.saveAmt);return[['수입',won(a.i)],['소비',won(a.o)],['저축 목표',won(S.set.saveAmt)],['더 쓸 수 있는 돈',won(room)],['하루 가능',dl?won(room/dl)+` (${dl}일)`:'—']]}}];
+  for(const d of defs){const card=$('#'+d.id),q=d.id==='kNet'?p0:p,qc=d.id==='kNet'?cut0:cut,pp=addP(q,-1),lm=q===CUR?'지난달 같은 날 대비':'지난달 대비',empty=fut&&d.id!=='kNet';
+    if(empty){d.note='아직 오지 않은 달이에요. 이 기간('+pSpan(p)+')이 되면 채워져요';d.noDelta=1;d.back=()=>[['기간',pSpan(p)],['상태','아직 오지 않은 달']]}
+    const cur=empty?null:d.f(q,qc),prev=pp>=START_P&&has(pp)?d.f(pp,qc):null;
     $('.lab',card).textContent=d.lab;$('.labb',card).textContent=d.lab+' 세부';
     const kv=$('.kv',card);countTo(kv,cur,d.fm);kv.dataset.tip=cur==null?'—':d.full(cur);kv.setAttribute('aria-label',`${d.lab} ${cur==null?'없음':d.full(cur)}`);
     const dls=clear($('.dls',card));const hideD=d.noDelta||(d.noFirst&&pp<START_P);if(!hideD)dls.append(pp<START_P?el('span',{class:'nt',text:'첫 달이라 비교할 지난달이 없어요'}):deltaEl(cur,prev,d.g,d.rate,lm));dls.hidden=!!hideD;
-    const nt=$('.note',card);nt.textContent=d.note;nt.hidden=!d.note;nt.classList.toggle('keep',d.id==='kLeft'||d.id==='kRate');
+    const nt=$('.note',card);nt.textContent=d.note;nt.hidden=!d.note;nt.classList.toggle('keep',d.id==='kLeft'||d.id==='kRate'||empty);
     const bk=clear($('.bk',card));for(const [a,b] of d.back())bk.append(el('dt',{text:a}),el('dd',{text:b}));
     const vals=keys.map(k=>k<=CUR?d.f(k,99):null);
     const sp=$('.spk',card);sp.hidden=!!d.noSpark;if(d.noSpark){clear(sp);SYNC[d.id]=()=>{}}else spark(sp,keys,vals,d.id,d.full)}
@@ -1056,13 +1058,15 @@ function renderKPIs(){
 /* ---------- KPI 카드 보조 그림: 한눈에 확인하는 막대와 숫자 ---------- */
 const kbar=(parts,label)=>el('div',{class:'kbar',role:'img','aria-label':label},parts.filter(x=>x[0]>0).map(([w,col,cls])=>el('i',{class:cls||'',style:{width:(w*100).toFixed(2)+'%',background:col}})));
 const krow=(k,v,cls)=>el('p',{class:'krow'},el('span',{text:k}),el('b',{class:cls||'',text:v}));
-function renderKX(p,isCur){const a=agg(p),n=pDays(p),dEl=isCur?dayOff(TODAYS)+1:p<CUR?n:0,dl=isCur?n-dayOff(TODAYS):0,save=S.set.saveAmt;
+function renderKX(p,isCur){
+  if(p>CUR){for(const id of ['kSpend','kRate','kLeft'])clear($(`#${id} .kx`));return}
+  const a=agg(p),n=pDays(p),dEl=isCur?dayOff(TODAYS)+1:p<CUR?n:0,dl=isCur?n-dayOff(TODAYS):0,save=S.set.saveAmt;
   // 이번 달 소비: 카테고리 구성 막대 + 상위 3개 + 하루 평균 vs 하루 예산
   {const box=clear($('#kSpend .kx')),v={};let pre=0,rec=0;for(const t of txOf(p))if(t.type==='out'){v[catOf(t)]=(v[catOf(t)]||0)+t.amt;if(t.pre)pre+=t.amt;else rec+=t.amt}
     const tot=a.o,cs=Object.keys(v).sort((x,y)=>v[y]-v[x]);
     if(tot){box.append(el('span',{class:'kh',text:'어디에 썼나'}),kbar(cs.map(c=>[v[c]/tot,colorOf('cat',c)]),'카테고리 구성: '+cs.map(c=>`${c} ${ppct(v[c]/tot)}`).join(', ')),
       el('ul',{class:'kli'},cs.slice(0,3).map(c=>el('li',{},el('i',{class:'sw0',style:{background:colorOf('cat',c)}}),el('span',{text:c}),el('span',{class:'nt',text:ppct(v[c]/tot)}),el('b',{text:won(v[c])})))))}
-    else box.append(el('p',{class:'nt',text:'아직 이번 달 소비가 없어요'}));
+    else box.append(el('p',{class:'nt',text:isCur?'아직 이번 달 소비가 없어요':'이 달에는 소비 기록이 없어요'}));
     const from=Math.max(0,START>ymd(pStart(p))?dayOff(START):0),days=Math.max(1,dEl-from),avg=dEl>from?rec/days:0,db=budgetOf(p)/n;
     if(dEl>from)box.append(el('div',{class:'kcmp'},el('div',{},el('span',{class:'kh',text:pre?'19일부터 하루 평균':'하루 평균'}),el('b',{text:won(avg)})),el('div',{},el('span',{class:'kh',text:'하루 예산'}),el('b',{text:won(db)})),
       el('span',{class:'kchip '+(avg<=db?'ok':'no')},el('span',{'aria-hidden':'true',text:avg<=db?'✓':'!'}),avg<=db?`하루 ${won(db-avg)} 아끼는 중`:`하루 ${won(avg-db)} 초과`)))}
@@ -1091,7 +1095,11 @@ function spark(wrap,keys,vals,id,fmt){
   svg.addEventListener('pointerleave',()=>{syncHover(null);tipHide()})}
 
 /* ---------- 예산 게이지 ---------- */
-function renderGauge(){const p=refP(),wrap=$('#gaugeSvg'),info=$('#gaugeInfo');const spent=agg(p).o,ex=extraIn(p),B=budgetOf(p),r=B?spent/B:0;const n=pDays(p),isCur=p===CUR,day=isCur?dayOff(TODAYS)+1:n,ep=day/n;
+function renderGauge(){const p=anaP(),wrap=$('#gaugeSvg'),info=$('#gaugeInfo');$('#gT').textContent=p===CUR?'예산 게이지':`${calMonth(p)} 예산 게이지`;
+  if(p>CUR){const W=Math.min(wrap.clientWidth||240,300),R=W/2-8,cx=W/2,cy=R+8,r0=R*.7,A=a=>-Math.PI/2+a*Math.PI;clear(wrap).append(el('svg',{width:W,height:R+16,'aria-hidden':'true'},el('path',{d:arc(cx,cy,r0,R,A(0),A(1)),class:'gtr'})));
+    const big=el('span',{class:'kv2',text:'—'});info._v=null;clear(info).append(el('div',{class:'gbig'},big,el('span',{class:'lab',text:'예산 소진'})),el('p',{class:'gk',text:`${pSpan(p)} · 아직 오지 않은 달이에요`}),el('p',{class:'gk',text:`예산 ${won(budgetOf(p))}은 이 기간이 시작되면 채워져요`}));
+    replay($('#cGauge'),null,null);return}
+  const spent=agg(p).o,ex=extraIn(p),B=budgetOf(p),r=B?spent/B:0;const n=pDays(p),isCur=p===CUR,day=isCur?dayOff(TODAYS)+1:n,ep=day/n;
   const W=Math.min(wrap.clientWidth||240,300),R=W/2-8,cx=W/2,cy=R+8,r0=R*.7,A=a=>-Math.PI/2+a*Math.PI;clear(wrap);
   const bad=r>1||r>ep+.1;
   const r1=Math.min(1,r),gp=r>0?el('path',{d:arc(cx,cy,r0,R,A(0),A(r1)),class:'gfl'+(bad?' bad':'')}):null;
