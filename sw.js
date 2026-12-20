@@ -1,5 +1,5 @@
 // 차곡 오프라인 지원: 앱 파일만 저장합니다. 가계부 기록은 여기서 다루지 않아요(기기 안 localStorage에만 있어요).
-const CACHE='chagok-v7';
+const CACHE='chagok-v8';
 const CORE=['./','index.html','manifest.webmanifest','icons/apple-touch-icon.png','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
