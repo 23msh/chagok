@@ -297,7 +297,7 @@ function openEndPick(anchor){if(POP&&POP.anchor===anchor){closePop();return}
 /* ---------- KPI ---------- */
 function buildKPI(card,big){
   const face=(cls,lbCls,btnLabel)=>el('div',{class:'face '+cls},el('div',{class:'ch'},el('h3',{class:lbCls}),el('span',{class:'grow'}),el('button',{class:'ib flipb',type:'button','aria-label':btnLabel,'data-tip':btnLabel},icon('flip'))));
-  const f=face('front','lab','세부 내역 보기');f.append(el('div',{class:'kv',tabindex:'0'}),el('div',{class:'dls'}),el('p',{class:'note'}),el('div',{class:'spk'+(big?' big':'')}));
+  const f=face('front','lab','세부 내역 보기');f.append(el('div',{class:'kv',tabindex:'0'}),el('div',{class:'dls'}),el('p',{class:'note'}),el('div',{class:'kx'}),el('div',{class:'spk'+(big?' big':'')}));
   const b=face('back','labb','요약으로 돌아가기');b.inert=true;b.append(el('dl',{class:'bk'}));
   card.append(el('div',{class:'flip'},f,b));
   $$('.flipb',card).forEach(x=>x.addEventListener('click',()=>{const on=card.classList.toggle('fl');f.inert=on;b.inert=!on;$((on?'.back':'.front')+' .flipb',card).focus()}))}
@@ -323,7 +323,32 @@ function renderKPIs(){
     const nt=$('.note',card);nt.textContent=d.note;nt.hidden=!d.note;nt.classList.toggle('keep',d.id==='kLeft'||d.id==='kRate');
     const bk=clear($('.bk',card));for(const [a,b] of d.back())bk.append(el('dt',{text:a}),el('dd',{text:b}));
     const vals=keys.map(k=>k<=CUR?d.f(k,99):null);
-    const sp=$('.spk',card);sp.hidden=!!d.noSpark;if(d.noSpark){clear(sp);SYNC[d.id]=()=>{}}else spark(sp,keys,vals,d.id,d.full)}}
+    const sp=$('.spk',card);sp.hidden=!!d.noSpark;if(d.noSpark){clear(sp);SYNC[d.id]=()=>{}}else spark(sp,keys,vals,d.id,d.full)}
+  renderKX(p,isCur)}
+/* ---------- KPI 카드 보조 그림: 한눈에 확인하는 막대와 숫자 ---------- */
+const kbar=(parts,label)=>el('div',{class:'kbar',role:'img','aria-label':label},parts.filter(x=>x[0]>0).map(([w,col,cls])=>el('i',{class:cls||'',style:{width:(w*100).toFixed(2)+'%',background:col}})));
+const krow=(k,v,cls)=>el('p',{class:'krow'},el('span',{text:k}),el('b',{class:cls||'',text:v}));
+function renderKX(p,isCur){const a=agg(p),n=pDays(p),dEl=isCur?dayOff(TODAYS)+1:p<CUR?n:0,dl=isCur?n-dayOff(TODAYS):0,save=S.set.saveAmt;
+  // 이번 달 소비: 카테고리 구성 막대 + 상위 3개 + 하루 평균 vs 하루 예산
+  {const box=clear($('#kSpend .kx')),v={};let pre=0,rec=0;for(const t of txOf(p))if(t.type==='out'){v[catOf(t)]=(v[catOf(t)]||0)+t.amt;if(t.pre)pre+=t.amt;else rec+=t.amt}
+    const tot=a.o,cs=Object.keys(v).sort((x,y)=>v[y]-v[x]);
+    if(tot){box.append(el('span',{class:'kh',text:'어디에 썼나'}),kbar(cs.map(c=>[v[c]/tot,colorOf('cat',c)]),'카테고리 구성: '+cs.map(c=>`${c} ${ppct(v[c]/tot)}`).join(', ')),
+      el('ul',{class:'kli'},cs.slice(0,3).map(c=>el('li',{},el('i',{class:'sw0',style:{background:colorOf('cat',c)}}),el('span',{text:c}),el('span',{class:'nt',text:ppct(v[c]/tot)}),el('b',{text:won(v[c])})))))}
+    else box.append(el('p',{class:'nt',text:'아직 이번 달 소비가 없어요'}));
+    const from=Math.max(0,START>ymd(pStart(p))?dayOff(START):0),days=Math.max(1,dEl-from),avg=dEl>from?rec/days:0,db=budgetOf(p)/n;
+    if(dEl>from)box.append(el('div',{class:'kcmp'},el('div',{},el('span',{class:'kh',text:pre?'19일부터 하루 평균':'하루 평균'}),el('b',{text:won(avg)})),el('div',{},el('span',{class:'kh',text:'하루 예산'}),el('b',{text:won(db)})),
+      el('span',{class:'kchip '+(avg<=db?'ok':'no')},el('span',{'aria-hidden':'true',text:avg<=db?'✓':'!'}),avg<=db?`하루 ${won(db-avg)} 아끼는 중`:`하루 ${won(avg-db)} 초과`)))}
+  // 저축률: 목표 저축률 표시가 있는 막대 + 차이 + 수입 − 소비 = 저축
+  {const box=clear($('#kRate .kx'));if(a.i){const r=a.s/a.i,tg=Math.min(1,save/a.i),d=r-tg;
+    box.append(el('div',{class:'kbw'},kbar([[Math.max(0,Math.min(1,r)),r>=tg?'var(--good)':'var(--bad)','kf']],`저축률 ${pct(r)}, 목표 ${pct(tg)}`),el('b',{class:'kmk',style:{left:`calc(${tg*100}% - 1px)`}}),el('span',{class:'kml',style:{left:tg*100+'%'},text:`목표 ${pct(tg,0)}`})),
+      el('span',{class:'kchip '+(d>=0?'ok':'no')},el('span',{'aria-hidden':'true',text:d>=0?'✓':'!'}),d>=0?`목표 저축률보다 ${(d*100).toFixed(1)}%p 높아요`:`목표 저축률보다 ${(-d*100).toFixed(1)}%p 낮아요`),
+      el('dl',{class:'keq','aria-label':`수입 ${won(a.i)} 빼기 소비 ${won(a.o)} 는 저축 ${won(a.s)}`},el('dt',{text:'수입'}),el('dd',{class:'inc',text:'+'+won(a.i)}),el('dt',{text:'소비'}),el('dd',{class:'exp',text:'-'+won(a.o)}),el('dt',{class:'tt',text:'= 저축'}),el('dd',{class:'tt',text:won(a.s)})))}}
+  // 남은 생활비: 남은 돈을 저축 몫과 쓸 수 있는 돈으로 나눈 막대 + 하루 한도
+  {const box=clear($('#kLeft .kx')),left=a.s,room=left-save,T=Math.max(left,save)||1;
+    box.append(el('span',{class:'kh',text:'남은 돈 나누기'}),kbar(room>=0?[[save/T,'var(--s1)','kf'],[room/T,'var(--s4)','kf']]:[[Math.max(0,left)/T,'var(--s1)','kf'],[-room/T,'transparent','kf short']],room>=0?`저축 몫 ${won(save)}, 쓸 수 있는 돈 ${won(room)}`:`저축 목표 ${won(save)} 중 ${won(Math.max(0,left))}만 남음`),
+      el('div',{class:'klg'},el('span',{},el('i',{class:'sw0',style:{background:'var(--s1)'}}),'저축 몫 ',el('b',{text:won(Math.min(save,Math.max(0,left)))})),room>=0?el('span',{},el('i',{class:'sw0',style:{background:'var(--s4)'}}),'쓸 수 있는 돈 ',el('b',{text:won(room)})):el('span',{},el('i',{class:'sw0 shortsw'}),'부족 ',el('b',{class:'dn',text:won(-room)}))));
+    if(dl)box.append(room>0?el('div',{class:'kcmp'},el('div',{},el('span',{class:'kh',text:'남은 날'}),el('b',{text:dl+'일'})),el('div',{},el('span',{class:'kh',text:'저축 지키는 하루 한도'}),el('b',{text:won(room/dl)}))):el('p',{class:'kchip no'},el('span',{'aria-hidden':'true',text:'!'}),'지금부터 쓰는 돈은 모두 저축에서 빠져요'))}
+  for(const id of ['kSpend','kRate','kLeft']){const ns=$$(`#${id} .kbar i`);replay($('#'+id),()=>sizeReset(ns,'width'),()=>sizePlay(ns,'width',800))}}
 function spark(wrap,keys,vals,id,fmt){
   const W=wrap.clientWidth||200,H=wrap.clientHeight||48;clear(wrap);
   const pts=vals.map((v,i)=>v==null?null:[i,v]).filter(Boolean);if(pts.length<2){wrap.append(el('p',{class:'note',text:'두 달째부터 흐름이 그려져요'}));SYNC[id]=()=>{};return}
