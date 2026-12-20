@@ -1371,11 +1371,11 @@ function closeDetail(quick){const panel=$('#detail');if(panel.hidden)return;cons
 const SH={el:$('#sheet'),y:0,state:'closed',ret:null};
 const AF={};function resetAF(){Object.assign(AF,{type:'out',amt:'',date:TODAYS<START?START:TODAYS>MAXD?MAXD:TODAYS,cat:S.set.cats[0]||'',memo:''})}
 const snapY=s=>{const H=SH.el.offsetHeight;return s==='full'?0:s==='half'?Math.round(H*.42):H};
-function setSheet(s,anim=true){const e=SH.el,was=SH.state;
+function setSheet(s,anim=true,dur){const e=SH.el,was=SH.state;
   if(s!=='closed'&&was==='closed'){e.style.visibility='visible';e.classList.remove('anim');e.style.transform=`translateY(${e.offsetHeight}px)`;void e.offsetWidth}
-  e.classList.toggle('anim',anim&&!rm());e.style.transitionDuration=s==='closed'?'225ms':'300ms';
+  e.classList.toggle('anim',anim&&!rm());e.style.transitionDuration=(dur||(s==='closed'?225:300))+'ms';e.style.transitionTimingFunction=dur&&s==='closed'?'cubic-bezier(.5,0,.75,.2)':'';
   const y=snapY(s);SH.y=y;SH.state=s;e.style.transform=`translateY(${y}px)`;syncScrim();if(s!=='closed'){const sb=$('#sheetBody');sb.style.maxHeight=Math.max(120,e.offsetHeight-y-sb.offsetTop)+'px'}
-  if(s==='closed'){setTimeout(()=>{if(SH.state==='closed')e.style.visibility='hidden'},rm()?0:230);if(was!=='closed')(SH.ret?.isConnected?SH.ret:$('#fab')).focus({preventScroll:true})}}
+  if(s==='closed'){setTimeout(()=>{if(SH.state==='closed')e.style.visibility='hidden'},rm()?0:(dur||225)+5);if(was!=='closed')(SH.ret?.isConnected?SH.ret:$('#fab')).focus({preventScroll:true})}}
 function openAdd(keep,preset){if(SH.state!=='closed')return;closeDrawer(false);if(!keep)resetAF();if(preset)Object.assign(AF,preset);SH.ret=document.activeElement;renderForm();setSheet(innerHeight<760?'full':'half');setTimeout(()=>$('#amtIn')?.focus({preventScroll:true}),rm()?0:120)}
 (()=>{const z=$('#shGrab');let st=null,samples=[];
   z.addEventListener('pointerdown',e=>{if(e.target.closest('button:not(.grab)'))return;st={y:e.clientY,y0:SH.y,moved:false};samples=[[performance.now(),e.clientY]];z.setPointerCapture(e.pointerId);SH.el.classList.remove('anim')});
@@ -1411,7 +1411,8 @@ function renderForm(){const body=clear($('#sheetBody')),pane=el('div',{class:'pa
 async function saveTx(btn,amt){if(btn.dataset.st)return;btn.dataset.st='1';btn.setAttribute('aria-label','저장 중');btn.style.width=btn.offsetWidth+'px';void btn.offsetWidth;btn.classList.add('ld');btn.style.width='48px';
   const t={id:nid(),date:AF.date,type:AF.type,amt:Math.round(amt),cat:AF.type==='out'?AF.cat:'',memo:AF.memo.trim(),c:Date.now()};
   S.tx.push(t);save();await wait(rm()?0:450);btn.classList.replace('ld','ok');btn.setAttribute('aria-label','저장됨');$('#live').textContent='저장했어요';await wait(rm()?0:550);
-  setSheet('closed');F.drill=null;render();
+  // 체크 표시 뒤 입력창이 아래로 내려가며 사라지고, 다 내려간 다음 화면을 다시 그려요
+  document.activeElement?.blur?.();setSheet('closed',true,420);await wait(rm()?0:430);F.drill=null;render();
   toast(t.type==='out'?`소비 ${won(t.amt)}을 기록했어요`:`수입 ${won(t.amt)}을 기록했어요`,{undo:()=>{const i=S.tx.indexOf(t);if(i>=0)S.tx.splice(i,1);save();render()}})}
 
 /* ---------- 메뉴 서랍 ---------- */
