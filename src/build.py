@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).parent; OUT=R.parent
 p1=(R/'part1.html').read_text(encoding='utf8');p2=(R/'part2.js').read_text(encoding='utf8')
 head_add='''<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="차곡">
+<meta name="apple-mobile-web-app-title" content="버젯">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1f3a" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1f3a" media="(prefers-color-scheme: dark)">
