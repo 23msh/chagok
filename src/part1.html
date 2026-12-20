@@ -363,7 +363,14 @@ input[type=range]{width:100%;height:48px;margin:0;accent-color:var(--acc);cursor
 .dnav .btn{justify-content:flex-start;gap:16px}
 .dnav .btn .sn{display:inline-grid;place-items:center;min-width:32px;height:24px;border-radius:8px;background:var(--slabG);color:#0b1f3a;font-size:13px;font-weight:900}
 /* 달력 */
-.calh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.calh{display:grid;justify-items:center;gap:0}
+.cyr{font-size:15px;font-weight:800;letter-spacing:.12em;color:var(--ink2);font-variant-numeric:tabular-nums;line-height:24px}
+.cmo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;width:min(100%,360px)}
+.cmc{font-size:44px;font-weight:900;line-height:1.1;letter-spacing:-.02em;color:var(--ink);min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.cms{min-width:48px;min-height:48px;border:0;background:none;border-radius:12px;font:inherit;font-size:24px;font-weight:700;color:var(--ink2);opacity:.6;cursor:pointer;font-variant-numeric:tabular-nums;transition:opacity 160ms var(--e),transform 160ms var(--sp)}
+#calPrev{justify-self:end}#calNext{justify-self:start}
+.cms:hover:not([disabled]){opacity:1}.cms:active:not([disabled]){transform:scale(.92)}
+.cms[disabled]{opacity:.2;cursor:default}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .cwd{font-size:13px;font-weight:700;color:var(--ink2);padding-left:8px}
 .cwd.sun{color:var(--bad)}
@@ -588,7 +595,7 @@ dialog.out{animation:dlgOut 165ms var(--e) forwards}
     <div id="grid" class="grid" hidden>
       <div class="sect" id="secCal"><span class="sn" aria-hidden="true">01</span><h2 tabindex="-1">캘린더</h2><span class="se" aria-hidden="true">CALENDAR</span></div>
       <article id="cCal" class="card sp4" aria-labelledby="calT">
-        <div class="ch calh"><h3 id="calT">달력</h3><span class="grow"></span><button id="calPrev" class="btn sec" type="button"><span class="ar l">←</span>이전 달</button><button id="calNext" class="btn sec" type="button">다음 달 <span class="ar">→</span></button></div>
+        <div class="calh"><h3 id="calT" class="sr">달력</h3><b id="calY" class="cyr" aria-hidden="true"></b><div id="calMo" class="cmo"><button id="calPrev" class="cms" type="button"></button><b id="calM" class="cmc" aria-hidden="true"></b><button id="calNext" class="cms" type="button"></button></div></div>
         <p id="calSum" class="calsum" aria-live="polite"></p>
         <div id="calVp" class="calvp"><div id="calGrid" class="cal" role="grid" aria-labelledby="calT"></div></div>
         <p class="cap">하루에 쓴 돈이 작게 적혀요. 하루를 0원으로 마치면 칭찬 스티커가 붙어요. 날짜를 누르면 그날 기록을 보거나 새로 적을 수 있어요.</p>

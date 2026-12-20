@@ -215,8 +215,13 @@ function calCompact(v){return nf.format(v)}
 function calFit(g){for(const sp of $$('.ca,.ci',g)){sp.style.fontSize='';const cell=sp.parentElement,cs=getComputedStyle(cell),avail=cell.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(avail<=0)continue;let fs=parseFloat(getComputedStyle(sp).fontSize);while(sp.scrollWidth>avail&&fs>8){fs-=.5;sp.style.fontSize=fs+'px'}}}
 const calOut=(v,n)=>el('span',{class:'ca',text:'-'+calCompact(v,n)}),calIn=(v,n)=>el('span',{class:'ci',text:'+'+calCompact(v,n)});
 function renderCal(anim,dir){const p=F.calP||refP();F.calP=p;const old=dir&&!rm()?calSnap():null;const g=clear($('#calGrid')),st=pStart(p),n=pDays(p),narrow=g.clientWidth<520,daily=budgetOf(p)/n,MAX=END_D;
-  $('#calT').textContent=`${calMonth(p)} 기간 달력 (${pSpan(p)})`;
-  $('#calPrev').disabled=p<=START_P;$('#calNext').disabled=p>=END_P;
+  {const yr=String(pStart(p).getFullYear()),pv=addP(p,-1),nx=addP(p,1),mn=k=>String(+k.slice(5)),Y=$('#calY');
+    $('#calT').textContent=`${calMonth(p)} 기간 달력 (${pSpan(p)})`;
+    if(Y.textContent!==yr){const was=Y.textContent;Y.textContent=yr;if(was&&dir&&!rm())Y.animate([{transform:`translateY(${dir>0?10:-10}px)`,opacity:0},{transform:'none',opacity:1}],{duration:360,easing:EZ})}
+    $('#calM').textContent=mn(p);$('#calPrev').textContent=mn(pv);$('#calNext').textContent=mn(nx);
+    $('#calPrev').setAttribute('aria-label',`이전 달 ${pLabelY(pv)}`);$('#calNext').setAttribute('aria-label',`다음 달 ${pLabelY(nx)}`);
+    $('#calPrev').disabled=p<=START_P;$('#calNext').disabled=p>=END_P;
+    if(dir&&!rm())$('#calMo').animate([{transform:`translateX(${dir*40}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:320,easing:EZ})}
   WD.forEach((w,i)=>g.append(el('div',{class:'cwd'+(i===0?' sun':''),role:'columnheader',text:w})));
   for(let i=0;i<st.getDay();i++)g.append(el('div',{'aria-hidden':'true'}));
   let zero=0,spent=0,k=0;
