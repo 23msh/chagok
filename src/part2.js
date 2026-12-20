@@ -162,7 +162,7 @@ function applyTheme(){if(S.set.theme)document.documentElement.dataset.theme=S.se
 function toggleTheme(){S.set.theme=effTheme()==='dark'?'light':'dark';applyTheme();save();drawCharts()}
 const fmtRange=()=>F.range[0]===F.range[1]?pLabelY(F.range[0]):`${F.range[0].replace('-','.')} ~ ${F.range[1].replace('-','.')}`;
 function renderHeader(){const left=CUR>END_P?0:pRange(CUR,END_P).length;
-  $('#hsub').textContent=`12월 19일부터 기록 · 2027년 8월 기간(9월 9일)까지 · 생활비 예산 월 ${won(S.set.budget)} · 목표 순자산 ${short(S.set.goal)}`;
+  $('#hsub').textContent='12월 19일부터 기록 · 2027년 8월까지';
   $('#dday').textContent=CUR>END_P?'기록 기간이 끝났어요':`${left}개월째 남음`}
 function renderChips(){const box=clear($('#chips'));
   const add=(kind,label,onx)=>box.append(el('button',{class:'fchip '+(kind==='고정'?'fix':'tmp'),type:'button','aria-label':`${kind} 필터 ${label} 지우기`,onclick:()=>{onx();render();($('#chips button')||$('#rangeBtn')).focus()}},el('span',{class:'k',text:kind}),el('span',{text:label}),el('span',{'aria-hidden':'true',text:'×'})));
