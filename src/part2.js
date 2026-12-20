@@ -115,8 +115,15 @@ function countTo(node,to,fmt){const from=node._v;node._v=to;if(to==null||!isFini
   cancelAnimationFrame(node._raf);const t0=performance.now(),dur=650;
   const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);node.textContent=fmt(from+(to-from)*e);if(k<1)node._raf=requestAnimationFrame(step)};node._raf=requestAnimationFrame(step)}
 const ctip=$('#ctip');
-function tipAt(x,y,nodes){clear(ctip).append(...nodes);ctip.hidden=false;const w=ctip.offsetWidth,h=ctip.offsetHeight;let L=x+16,T=y+16;if(L+w>innerWidth-8)L=x-16-w;if(T+h>innerHeight-8)T=y-16-h;ctip.style.left=Math.max(8,L)+'px';ctip.style.top=Math.max(8,T)+'px'}
-const tipHide=()=>{ctip.hidden=true};
+function tipAt(x,y,nodes){ctip._own=null;clear(ctip).append(...nodes);ctip.hidden=false;const w=ctip.offsetWidth,h=ctip.offsetHeight;let L=x+16,T=y+16;if(L+w>innerWidth-8)L=x-16-w;if(T+h>innerHeight-8)T=y-16-h;ctip.style.left=Math.max(8,L)+'px';ctip.style.top=Math.max(8,T)+'px'}
+const tipHide=()=>{ctip.hidden=true;ctip._own=null};
+// 소비 분석 막대의 툴팁: 화면을 움직이면 그래프 안에서만 위아래로 따라오고, 소비 분석 칸을 벗어나면 사라져요
+function pinTip(svg,card,off){ctip._own={svg,card,off,T:parseFloat(ctip.style.top)||0}}
+addEventListener('scroll',()=>{const o=ctip._own;if(!o||ctip.hidden)return;
+  const r=o.svg.getBoundingClientRect(),c=o.card.getBoundingClientRect(),hb=Math.max(0,$('#hdr').getBoundingClientRect().bottom);
+  const h=ctip.offsetHeight,V1=Math.max(hb,r.top),V2=Math.min(innerHeight,r.bottom);
+  if(!o.svg.isConnected||c.bottom<hb||c.top>innerHeight||V2-V1<h){const f=o.off;tipHide();f();return}
+  ctip.style.top=Math.min(Math.max(o.T,V1),V2-h)+'px'},{passive:true});
 const tipRow=(name,val,col,cls='')=>el('div',{class:'tr1 '+cls},col&&el('i',{class:'sw0',style:{background:col}}),el('span',{text:name}),el('span',{class:'tv',text:val}));
 const tip=$('#tip');let tipEl=null;
 function showTip(t){tipEl=t;tip.textContent=t.dataset.tip;tip.hidden=false;const r=t.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let T=r.top-h-8;if(T<8)T=r.bottom+8;tip.style.left=Math.min(Math.max(8,r.left),innerWidth-w-8)+'px';tip.style.top=T+'px'}
@@ -286,7 +293,7 @@ function renderKPIs(){
   const defs=[
     {id:'kNet',lab:'순자산',f:(k,c)=>bal(k,c).net,g:1,fm:short,full:won,note:crossOn()?'카테고리 필터와 상관없이 전체 기준이에요':(()=>{const b=bal(CUR);return `기존 자산 ${won(b.base)} + 모은 돈 ${b.add>=0?'':'-'}${won(Math.abs(b.add))}`})(),back:()=>{const b=bal(p,cut);return[['기존 자산',won(b.base)],['모은 돈 (받은 돈 − 쓴 돈)',won(b.add)],['합계',won(b.net)],['기준',isCur?'오늘까지':pSpan(p)]]}},
     {id:'kSpend',lab:(isCur?'이번 달':pLabelY(p))+' 소비',f:(k,c)=>agg(k,c,true).o,g:-1,fm:short,full:won,note:crossOn()?'필터 적용: '+DIMS.flatMap(d=>[...F.cross[d]]).join(', '):'',noSpark:1,back:()=>{const t=top();return t.length?t:[['소비','없음']]}},
-    {id:'kRate',lab:'저축률',f:(k,c)=>{const a=agg(k,c);return a.i?a.s/a.i:null},g:1,rate:1,fm:v=>pct(v),full:v=>pct(v,2),note:(()=>{const a=agg(p);return a.i?(a.s>=0?`월급 ${won(a.i)} 중 ${won(a.s)} 저축`:`월급보다 ${won(-a.s)} 더 썼어요`):''})(),noSpark:1,noFirst:1,back:()=>{const a=agg(p,cut);return[['수입',won(a.i)],['소비',won(a.o)],['남은 돈',won(a.s)],['목표 저축',won(S.set.saveAmt)]]}},
+    {id:'kRate',lab:'저축률',f:(k,c)=>{const a=agg(k,c);return a.i?a.s/a.i:null},g:1,rate:1,fm:v=>pct(v),full:v=>pct(v,2),note:(()=>{const a=agg(p),x=extraIn(p)>0;return a.i?(a.s>=0?(x?`현재 ${won(a.s)} 저축`:`월급 ${won(a.i)} 중 ${won(a.s)} 저축`):`${x?'수입':'월급'}보다 ${won(-a.s)} 더 썼어요`):''})(),noSpark:1,noFirst:1,back:()=>{const a=agg(p,cut);return[['수입',won(a.i)],['소비',won(a.o)],['남은 돈',won(a.s)],['목표 저축',won(S.set.saveAmt)]]}},
     {id:'kLeft',lab:'남은 생활비',f:(k,c)=>agg(k,c).s,g:1,fm:short,full:won,note:(()=>{const v=agg(p).s-S.set.saveAmt;return v>=0?`${short(S.set.saveAmt,true)} 저축하려면 ${won(v)} 더 쓸 수 있어요`:`${short(S.set.saveAmt,true)} 저축까지 ${won(-v)} 부족해요`})(),noSpark:1,noDelta:1,back:()=>{const a=agg(p),n=pDays(p),dl=isCur?n-dayOff(TODAYS):0,room=Math.max(0,a.s-S.set.saveAmt);return[['수입',won(a.i)],['소비',won(a.o)],['저축 목표',won(S.set.saveAmt)],['더 쓸 수 있는 돈',won(room)],['하루 가능',dl?won(room/dl)+` (${dl}일)`:'—']]}}];
   for(const d of defs){const card=$('#'+d.id);const cur=d.f(p,cut),prev=pp>=START_P&&has(pp)?d.f(pp,cut):null;
     $('.lab',card).textContent=d.lab;$('.labb',card).textContent=d.lab+' 세부';
@@ -383,9 +390,9 @@ function drawMain(){
     const nt=!F.drill&&S.notes.find(n=>n.p===c.p);if(nt)r.push(el('div',{class:'tnote',text:`${nt.label}: ${nt.memo||''}`}));
     if(!F.drill)r.push(el('small',{text:'누르면 그 달 일별 소비를 자세히 봐요'}));return r};
   let cur=-1;
-  svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left,yy=e.clientY-r.top,i=Math.floor((x-m.l)/bw);if(i<0||i>=cols.length||yy<m.t-8||yy>m.t+ph){showX(null);tipHide();return}cur=i;showX(i,Math.max(m.t,yy));tipAt(e.clientX,e.clientY,tipFor(i));if(!F.drill)syncHover(cols[i].p,'main')});
+  svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left,yy=e.clientY-r.top,i=Math.floor((x-m.l)/bw);if(i<0||i>=cols.length||yy<m.t-8||yy>m.t+ph){showX(null);tipHide();return}cur=i;showX(i,Math.max(m.t,yy));tipAt(e.clientX,e.clientY,tipFor(i));pinTip(svg,$('#cMain'),()=>{showX(null);syncHover(null,'main')});if(!F.drill)syncHover(cols[i].p,'main')});
   svg.addEventListener('pointerleave',()=>{showX(null);tipHide();syncHover(null,'main')});
-  svg.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();cur=cur<0?cols.length-1:Math.max(0,Math.min(cols.length-1,cur+(e.key==='ArrowRight'?1:-1)));showX(cur,null);const r=svg.getBoundingClientRect();tipAt(r.left+cx(cur),r.top+m.t,tipFor(cur));if(!F.drill)syncHover(cols[cur].p,'main')}else if(e.key==='Enter'&&cur>=0&&!F.drill){e.preventDefault();tipHide();drill(cols[cur].p)}else if(e.key==='Escape'){showX(null);tipHide()}});
+  svg.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();cur=cur<0?cols.length-1:Math.max(0,Math.min(cols.length-1,cur+(e.key==='ArrowRight'?1:-1)));showX(cur,null);const r=svg.getBoundingClientRect();tipAt(r.left+cx(cur),r.top+m.t,tipFor(cur));pinTip(svg,$('#cMain'),()=>{showX(null);syncHover(null,'main')});if(!F.drill)syncHover(cols[cur].p,'main')}else if(e.key==='Enter'&&cur>=0&&!F.drill){e.preventDefault();tipHide();drill(cols[cur].p)}else if(e.key==='Escape'){showX(null);tipHide()}});
   svg.addEventListener('blur',()=>{showX(null);tipHide();syncHover(null,'main')});
   SYNC.main=(k,from)=>{if(from==='main'||F.drill)return;showX(k?cols.findIndex(c=>c.p===k):null,null)};
   wrap.append(svg)}
