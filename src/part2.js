@@ -153,7 +153,13 @@ function syncHover(k,from){for(const id in SYNC){try{SYNC[id](k,from)}catch(e){}
 function sw(label,on,onChange,id){const b=el('button',{class:'sw',type:'button',role:'switch','aria-checked':String(on),id},el('span',{class:'tr0','aria-hidden':'true'},el('span',{class:'kn',text:'✓'})),el('span',{text:label}),el('span',{class:'swv','aria-hidden':'true',text:on?'켬':'끔'}));
   b.set=v=>{on=v;b.setAttribute('aria-checked',String(v));b.lastChild.textContent=v?'켬':'끔'};
   b.addEventListener('click',()=>{b.set(!on);onChange(on)});return b}
-function segCtl(box,opts,cur,onPick){clear(box);opts.forEach(([v,l,aria])=>box.append(el('button',{class:'segb',type:'button','aria-pressed':String(v===cur),'aria-label':aria,text:l,onclick:()=>{$$('.segb',box).forEach(b=>b.setAttribute('aria-pressed','false'));box.querySelector(`[data-v="${CSS.escape(v)}"]`).setAttribute('aria-pressed','true');onPick(v)},'data-v':v})))}
+/* 기록 내역의 버튼을 눌러도 화면이 움직이지 않게: 카드 높이를 잠그고 누른 버튼 위치를 그대로 유지 */
+let lockIO=null;
+function keepPos(anchor,fn){const card=anchor.closest('#cList');if(!card){fn();return}
+  const top0=anchor.getBoundingClientRect().top;card.style.minHeight=Math.max(card.offsetHeight,parseFloat(card.style.minHeight)||0)+'px';
+  fn();const fix=()=>{const a=anchor.isConnected?anchor:card.querySelector('.lctl')||card,d=a.getBoundingClientRect().top-top0;if(Math.abs(d)>.5)scrollBy(0,d)};fix();requestAnimationFrame(fix);
+  if(!lockIO){lockIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)e.target.style.minHeight=''}));lockIO.observe(card)}}
+function segCtl(box,opts,cur,onPick){clear(box);opts.forEach(([v,l,aria])=>box.append(el('button',{class:'segb',type:'button','aria-pressed':String(v===cur),'aria-label':aria,text:l,onclick:()=>keepPos(box,()=>{$$('.segb',box).forEach(b=>b.setAttribute('aria-pressed','false'));box.querySelector(`[data-v="${CSS.escape(v)}"]`).setAttribute('aria-pressed','true');onPick(v)}),'data-v':v})))}
 function shake(node,msg){const live=$('#live');live.textContent='';setTimeout(()=>live.textContent=msg,30);if(rm())return;node.classList.remove('shake');void node.offsetWidth;node.classList.add('shake');node.addEventListener('animationend',()=>node.classList.remove('shake'),{once:true})}
 async function copyText(txt,btn){try{await navigator.clipboard.writeText(txt);if(btn){btn.classList.add('done');setTimeout(()=>btn.classList.remove('done'),1600)}toast('복사했어요',{dur:2500})}catch(e){toast('복사가 막혀 있어요. 직접 선택해서 복사해 주세요',{dur:4000})}}
 function copyBtn(getTxt,label='복사'){const b=el('button',{class:'btn sec copyb',type:'button'},el('span',{class:'cpm',text:label}),el('span',{class:'okm','aria-hidden':'true'},icon('check'),' 복사됨'));b.onclick=()=>copyText(getTxt(),b);return b}
@@ -807,7 +813,7 @@ function buildStatic(){
   segCtl($('#assetSeg'),[['amt','금액'],['pct','비중']],'amt',v=>{F.assetPct=v==='pct';renderAsset()});
   segCtl($('#viewSeg'),[['list','목록','목록 보기'],['grid','격자','격자 보기']],'list',v=>{F.view=v;renderList({flip:true})});
   segCtl($('#typeSeg'),Object.entries(TYPEN),'all',v=>{F.type=v;F.limit=40;renderChips();renderList()});
-  const sortB=()=>segCtl($('#sortSeg'),[['date',`날짜 ${F.sort.k==='date'?(F.sort.d<0?'↓':'↑'):''}`,'날짜순 정렬'],['amt',`금액 ${F.sort.k==='amt'?(F.sort.d<0?'↓':'↑'):''}`,'금액순 정렬']],F.sort.k,v=>{F.sort=F.sort.k===v?{k:v,d:-F.sort.d}:{k:v,d:-1};sortB();$(`#sortSeg [data-v="${v}"]`).focus();$('#live').textContent=`${v==='date'?'날짜':'금액'} ${F.sort.d<0?'내림차순':'오름차순'} 정렬`;renderList({flip:true})});sortB();
+  const sortB=()=>segCtl($('#sortSeg'),[['date',`날짜 ${F.sort.k==='date'?(F.sort.d<0?'↓':'↑'):''}`,'날짜순 정렬'],['amt',`금액 ${F.sort.k==='amt'?(F.sort.d<0?'↓':'↑'):''}`,'금액순 정렬']],F.sort.k,v=>{F.sort=F.sort.k===v?{k:v,d:-F.sort.d}:{k:v,d:-1};sortB();$(`#sortSeg [data-v="${v}"]`).focus({preventScroll:true});$('#live').textContent=`${v==='date'?'날짜':'금액'} ${F.sort.d<0?'내림차순':'오름차순'} 정렬`;renderList({flip:true})});sortB();
   $$('#mainTabs .tab').forEach(b=>{b.addEventListener('click',()=>{F.tab=b.dataset.tab;renderMainHead();drawMain()});b.addEventListener('keydown',e=>{const t=$$('#mainTabs .tab'),i=t.indexOf(b);let j=-1;if(e.key==='ArrowRight')j=(i+1)%t.length;else if(e.key==='ArrowLeft')j=(i-1+t.length)%t.length;if(j>=0){e.preventDefault();t[j].focus();t[j].click()}})});
   $('#backBtn').addEventListener('click',undrill);
   $('#calPrev').addEventListener('click',()=>{calGo(-1);if($('#calPrev').disabled)$('#calNext').focus()});
@@ -817,8 +823,8 @@ function buildStatic(){
   $('#palBtn').addEventListener('click',openPal);
   $('#fab').addEventListener('click',()=>openAdd());$$('[data-add]').forEach(b=>b.addEventListener('click',()=>openAdd()));$$('[data-clear]').forEach(b=>b.addEventListener('click',clearAll));
   $('#goalEdit').addEventListener('click',()=>{openSettings();setTimeout(()=>{const s=$('#sGoal');const sec=s.closest('.accb');if(sec.hidden)sec.previousElementSibling.click();s.focus()},50)});
-  $('#moreBtn').addEventListener('click',()=>{F.limit+=40;renderList()});
-  $('#uncatBtn').addEventListener('click',()=>{F.uncat=!F.uncat;renderChips();renderList()});
+  $('#moreBtn').addEventListener('click',e=>keepPos(e.currentTarget,()=>{F.limit+=40;renderList()}));
+  $('#uncatBtn').addEventListener('click',e=>keepPos(e.currentTarget,()=>{F.uncat=!F.uncat;renderChips();renderList()}));
   const srch=$('#srch'),q=$('#q'),sb=$('#srchBtn');
   sb.addEventListener('click',()=>{const o=!srch.classList.contains('open');srch.classList.toggle('open',o);sb.setAttribute('aria-expanded',String(o));if(o)q.focus();else{q.value='';F.q='';renderChips();renderList()}});
   let qt;q.addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=q.value;F.limit=40;renderChips();renderList()},150)});
