@@ -62,8 +62,8 @@ function freshState(set){return{v:3,set:set||{...DEF_SET,cats:[...DEF_SET.cats]}
 function migrate(){try{const r=localStorage.getItem(OLDKEY);if(!r)return null;const o=JSON.parse(r);if(!o||!Array.isArray(o.tx))return null;
   const n=freshState(),os=o.set||{};for(const k of ['budget','salary','saveAmt','startSave','goal','memo','theme','auto'])if(os[k]!=null)n.set[k]=os[k];
   if(Array.isArray(os.cats)&&os.cats.length)n.set.cats=os.cats.map(String).slice(0,8);if(Array.isArray(o.notes))n.notes=o.notes;
-  o.tx.forEach((t,i)=>{if(!t||t.auto||(t.type!=='in'&&t.type!=='out')||!(t.amt>0)||typeof t.date!=='string')return;n.tx.push({id:String(t.id||nid()),date:t.date,type:t.type,amt:Math.round(t.amt),cat:t.cat||'',memo:String(t.memo||''),archived:t.archived?true:undefined,c:10+i})});return n}catch(e){return null}}
-let S=load();
+  o.tx.forEach((t,i)=>{if(!t||t.auto||(t.type!=='in'&&t.type!=='out')||!(t.amt>0)||typeof t.date!=='string')return;n.tx.push({id:String(t.id||nid()),date:t.date,type:t.type,amt:Math.round(t.amt),cat:t.cat||'',memo:String(t.memo||''),c:10+i})});return n}catch(e){return null}}
+let S=load();if(S)S.tx.forEach(t=>{delete t.archived});
 if(!S){S=migrate()||freshState();save()}
 S.set={...DEF_SET,...S.set};
 const okEnd=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>=START&&d<=END_MAX;
@@ -82,7 +82,7 @@ function runAuto(){if(!S.set.auto)return 0;let n=0;
 
 /* ---------- 집계 ---------- */
 let IDX=new Map();
-const live=t=>!t.archived&&!t.del;
+const live=t=>!t.del;
 function index(){const m=new Map();for(const t of S.tx){if(!live(t))continue;const p=periodOf(t.date);let a=m.get(p);if(!a)m.set(p,a=[]);a.push(t)}IDX=m}
 const txOf=p=>IDX.get(p)||[];
 const PRE='기록 전';
@@ -568,11 +568,11 @@ function drawProj(){const wrap=$('#projSvg'),W=wrap.clientWidth;if(!W||!PJ)retur
   svg.addEventListener('pointerleave',()=>{g.style.opacity=0;tipHide()});wrap.append(svg)}
 
 /* ---------- 거래 목록 ---------- */
-const TYPEN={all:'전체',out:'소비',in:'수입',arch:'보관함'};
+const TYPEN={all:'전체',out:'소비',in:'수입'};
 function listItems(){const keys=new Set(F.drill?[F.drill]:rangeKeys());
-  let a=S.tx.filter(t=>!t.del&&(F.type==='arch'?t.archived:!t.archived)&&keys.has(periodOf(t.date)));
+  let a=S.tx.filter(t=>!t.del&&keys.has(periodOf(t.date)));
   if(crossOn())a=a.filter(t=>t.type==='out'&&crossOk(t));
-  if(F.type!=='all'&&F.type!=='arch')a=a.filter(t=>t.type===F.type);
+  if(F.type!=='all')a=a.filter(t=>t.type===F.type);
   if(F.uncat)a=a.filter(t=>t.type==='out'&&catOf(t)==='미분류');
   const q=F.q.trim().toLowerCase();if(q)a=a.filter(t=>[t.memo,t.type==='out'?catOf(t):'',String(t.amt),TYPEN[t.type]].join(' ').toLowerCase().includes(q));
   const {k,d}=F.sort;a.sort((x,y)=>{const X=skey(x),Y=skey(y);return k==='amt'?(x.amt-y.amt)*d||(X<Y?1:-1):(X<Y?-1:X>Y?1:0)*d});return a}
@@ -590,28 +590,25 @@ function renderList(o={}){const ul=$('#txList'),before=o.flip?rects(ul):null,ite
 function txLook(t){const c=t.type==='out'?catOf(t):'수입';return{c,col:t.type==='out'?colorOf('cat',c):'var(--inc)'}}
 function rowEl(t){const {c,col}=txLook(t),title=t.memo||c;
   const ico=el('span',{class:'ico',style:{'--c':col},'aria-hidden':'true',text:c.slice(0,1)});
-  const sub=`${t.date.slice(5).replace('-','.')} · ${t.type==='out'?c:'수입'}${t.archived?' · 보관됨':''}`;
+  const sub=`${t.date.slice(5).replace('-','.')} · ${t.type==='out'?c:'수입'}`;
   const li=el('li',{class:'row','data-id':t.id});
   const main=el('button',{class:'rmain',type:'button','aria-label':`${title}, ${sub}, ${t.type==='in'?'+':'-'}${won(t.amt)}. 자세히 보기`},ico,el('span',{class:'rt'},el('b',{text:title}),el('small',{text:sub})),el('span',{class:'amt '+t.type,text:(t.type==='in'?'+':'-')+won(t.amt)}));
   main.addEventListener('click',()=>{if(performance.now()-(li._swT||0)<350)return;openDetail(t.id,ico)});
   const more=el('button',{class:'ib',type:'button','aria-label':`${title} 동작 메뉴`,'aria-haspopup':'menu',onclick:()=>rowMenu(more,t)},icon('dots','b'));
   const fg=el('div',{class:'fg'},main,more);
-  li.append(el('div',{class:'act act-l','aria-hidden':'true',text:t.archived?'보관 해제':'보관'}),el('div',{class:'act act-r','aria-hidden':'true',text:'삭제'}),fg);swipe(li,fg,t);return li}
+  li.append(el('div',{class:'act act-r','aria-hidden':'true',text:'삭제'}),fg);swipe(li,fg,t);return li}
 function rowMenu(btn,t){const m=el('div',{class:'menu',role:'menu'},
   el('button',{class:'btn ghost',type:'button',role:'menuitem',text:'자세히 보기',onclick:()=>{closePop(false);const ico=$(`[data-id="${CSS.escape(t.id)}"] .ico`);openDetail(t.id,ico)}}),
-  el('button',{class:'btn ghost',type:'button',role:'menuitem',text:t.archived?'보관 해제':'보관 (밀어서 오른쪽)',onclick:()=>{closePop(false);archTx(t.id)}}),
   el('button',{class:'btn ghost',type:'button',role:'menuitem',text:'삭제 (밀어서 왼쪽)',onclick:()=>{closePop(false);delTx(t.id)}}));menuKeys(m);popover(btn,m)}
 function swipe(li,fg,t){let x0=0,y0=0,dx=0,on=false,id=null;
   fg.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('.ib'))return;x0=e.clientX;y0=e.clientY;dx=0;on=false;id=e.pointerId});
-  fg.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const mx=e.clientX-x0,my=e.clientY-y0;if(!on){if(Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.2){on=true;fg.setPointerCapture(id);li.classList.add('sw');fg.style.transition='none'}else{if(Math.abs(my)>10)id=null;return}}dx=mx;fg.style.transform=`translateX(${dx}px)`;li.dataset.dir=dx<0?'r':'l'});
+  fg.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const mx=e.clientX-x0,my=e.clientY-y0;if(!on){if(Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.2){on=true;fg.setPointerCapture(id);li.classList.add('sw');fg.style.transition='none'}else{if(Math.abs(my)>10)id=null;return}}dx=Math.min(0,mx);fg.style.transform=`translateX(${dx}px)`;li.dataset.dir='r'});
   const end=e=>{if(id!==e.pointerId)return;id=null;if(!on)return;on=false;li._swT=performance.now();const w=fg.offsetWidth;
-    if(Math.abs(dx)>=w*.4){const del=dx<0;fg.style.transition='transform 140ms cubic-bezier(.2,.8,.2,1)';fg.style.transform=`translateX(${del?-w:w}px)`;setTimeout(()=>del?delTx(t.id):archTx(t.id),rm()?0:130)}
+    if(dx<=-w*.4){fg.style.transition='transform 140ms cubic-bezier(.2,.8,.2,1)';fg.style.transform=`translateX(${-w}px)`;setTimeout(()=>delTx(t.id),rm()?0:130)}
     else{fg.style.transition=rm()?'none':'transform 160ms cubic-bezier(.34,1.56,.64,1)';fg.style.transform='';setTimeout(()=>{li.classList.remove('sw');fg.style.transition=''},rm()?0:170)}};
   fg.addEventListener('pointerup',end);fg.addEventListener('pointercancel',end)}
 function delTx(id){const t=S.tx.find(x=>x.id===id);if(!t)return;t.del=true;if(!$('#detail').hidden&&DET?.id===id)closeDetail(true);render();
   toast(`'${t.memo||catOf(t)}' 기록을 지웠어요`,{undo:()=>{t.del=false;render();$('#live').textContent='삭제를 되돌렸어요'},onExpire:()=>{const i=S.tx.indexOf(t);if(i>=0&&t.del){S.tx.splice(i,1);save()}}})}
-function archTx(id){const t=S.tx.find(x=>x.id===id);if(!t)return;t.archived=!t.archived;const now=t.archived;save();if(!$('#detail').hidden&&DET?.id===id)closeDetail(true);render();
-  toast(now?'보관함으로 옮겼어요':'보관을 풀었어요',{undo:()=>{t.archived=!now;save();render()}})}
 
 /* ---------- 상세 (공유 요소 전환) ---------- */
 let DET=null;
@@ -626,7 +623,7 @@ function fillDetail(t){const d=clear($('#detail')),{c,col}=txLook(t),dir=$('#det
     d.append(el('div',{class:'grp'},el('span',{class:'gl1',text:'카테고리 (누르면 바로 바뀌어요)'}),g))}
   const memo=el('textarea',{class:'inp',id:'dMemo',text:t.memo||''});let mt;memo.addEventListener('input',()=>{t.memo=memo.value;clearTimeout(mt);mt=setTimeout(()=>{save();renderList()},250)});
   d.append(el('label',{class:'fld',for:'dMemo'},el('span',{text:'메모 (입력하면 바로 저장돼요)'}),memo));
-  d.append(el('div',{class:'navr'},copyBtn(()=>`${t.date} ${t.memo||c} ${won(t.amt)}`,'내용 복사'),el('button',{class:'btn sec',type:'button',text:t.archived?'보관 해제':'보관',onclick:()=>archTx(t.id)}),el('button',{class:'btn danger',type:'button',text:'삭제',onclick:()=>delTx(t.id)})));
+  d.append(el('div',{class:'navr'},copyBtn(()=>`${t.date} ${t.memo||c} ${won(t.amt)}`,'내용 복사'),el('button',{class:'btn danger',type:'button',text:'삭제',onclick:()=>delTx(t.id)})));
   return dir}
 function openDetail(id,fromIco){const t=S.tx.find(x=>x.id===id);if(!t)return;const panel=$('#detail');
   DET={id,ret:document.activeElement};
