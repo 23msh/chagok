@@ -1320,9 +1320,13 @@ function rowMenu(btn,t){const m=el('div',{class:'menu',role:'menu'},
   el('button',{class:'btn ghost',type:'button',role:'menuitem',text:'삭제 (밀어서 왼쪽)',onclick:()=>{closePop(false);delTx(t.id)}}));menuKeys(m);popover(btn,m)}
 function swipe(li,fg,t){let x0=0,y0=0,dx=0,on=false,id=null;
   fg.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('.ib'))return;x0=e.clientX;y0=e.clientY;dx=0;on=false;id=e.pointerId});
-  fg.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const mx=e.clientX-x0,my=e.clientY-y0;if(!on){if(Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.2){on=true;fg.setPointerCapture(id);li.classList.add('sw');fg.style.transition='none'}else{if(Math.abs(my)>10)id=null;return}}dx=Math.min(0,mx);fg.style.transform=`translateX(${dx}px)`;li.dataset.dir='r'});
+  fg.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const mx=e.clientX-x0,my=e.clientY-y0;if(!on){if(Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.2){on=true;fg.setPointerCapture(id);li.classList.add('sw');fg.style.transition='none'}else{if(Math.abs(my)>10)id=null;return}}dx=mx;const sx=dx<0?dx:72*(1-Math.exp(-dx/140));fg.style.transform=`translateX(${sx}px)`;li.dataset.dir=dx<0?'r':'n'});
   const end=e=>{if(id!==e.pointerId)return;id=null;if(!on)return;on=false;li._swT=performance.now();const w=fg.offsetWidth;
     if(dx<=-w*.4){fg.style.transition='transform 140ms cubic-bezier(.2,.8,.2,1)';fg.style.transform=`translateX(${-w}px)`;setTimeout(()=>delTx(t.id),rm()?0:130)}
+    else if(dx>0){const sx=72*(1-Math.exp(-dx/140)),done=()=>{fg.style.transform='';li.classList.remove('sw');fg.style.transition=''};
+      if(rm()){done();return}fg.style.transition='none';
+      // 놓으면 제자리로 돌아오면서 고무줄처럼 두세 번 살짝 튕겨요
+      fg.animate([{transform:`translateX(${sx}px)`},{transform:`translateX(${-sx*.28}px)`,offset:.38},{transform:`translateX(${sx*.12}px)`,offset:.62},{transform:`translateX(${-sx*.05}px)`,offset:.82},{transform:'translateX(0)'}],{duration:560,easing:'cubic-bezier(.3,.6,.4,1)'}).onfinish=done;fg.style.transform=''}
     else{fg.style.transition=rm()?'none':'transform 160ms cubic-bezier(.34,1.56,.64,1)';fg.style.transform='';setTimeout(()=>{li.classList.remove('sw');fg.style.transition=''},rm()?0:170)}};
   fg.addEventListener('pointerup',end);fg.addEventListener('pointercancel',end)}
 function delTx(id){const t=S.tx.find(x=>x.id===id);if(!t)return;t.del=true;if(!$('#detail').hidden&&DET?.id===id)closeDetail(true);render();
