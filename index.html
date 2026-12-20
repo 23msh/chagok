@@ -237,6 +237,15 @@ h2{font-size:18px;font-weight:700;line-height:1.3}
 .gbig{display:flex;align-items:baseline;gap:8px}
 .gbig .kv2{font-size:32px;font-weight:800}
 .stt{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.gk{font-size:14px}.gk b{font-weight:800}
+.note.keep{color:var(--ink);font-weight:700;font-size:14px}
+.pace{display:grid;gap:8px;width:100%}
+.pbar{position:relative;height:8px;border-radius:4px;background:var(--soft2)}
+.pbar .pf{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--good);transition:width 600ms var(--e)}
+.pace.bad .pf{background:var(--bad)}
+.pbar .pm{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:1px;background:var(--ink)}
+.pl{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.pbar .pf{transition:none}}
 
 /* 자산 */
 .hbar{display:flex;height:24px;border-radius:8px;overflow:hidden;gap:2px;background:var(--card)}
@@ -851,17 +860,17 @@ function renderKPIs(){
   const top=()=>{const v={};for(const t of txOf(p))if(t.type==='out'&&crossOk(t))v[catOf(t)]=(v[catOf(t)]||0)+t.amt;return Object.entries(v).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c,a])=>[c,won(a)])};
   const defs=[
     {id:'kNet',lab:'순자산',f:(k,c)=>bal(k,c).net,g:1,fm:short,full:won,note:crossOn()?'카테고리 필터와 상관없이 전체 기준이에요':(()=>{const b=bal(CUR);return `기존 자산 ${won(b.base)} + 모은 돈 ${b.add>=0?'':'-'}${won(Math.abs(b.add))}`})(),back:()=>{const b=bal(p,cut);return[['기존 자산',won(b.base)],['모은 돈 (받은 돈 − 쓴 돈)',won(b.add)],['합계',won(b.net)],['기준',isCur?'오늘까지':pSpan(p)]]}},
-    {id:'kSpend',lab:(isCur?'이번 달':pLabelY(p))+' 소비',f:(k,c)=>agg(k,c,true).o,g:-1,fm:short,full:won,note:crossOn()?'필터 적용: '+DIMS.flatMap(d=>[...F.cross[d]]).join(', '):`${pSpan(p)} 기간`+(txOf(p).some(t=>t.pre)?` · 19일 전 소비 ${won(PRE_SPENT)} 포함`:''),back:()=>{const t=top();return t.length?t:[['소비','없음']]}},
-    {id:'kRate',lab:'저축률',f:(k,c)=>{const a=agg(k,c);return a.i?a.s/a.i:null},g:1,rate:1,fm:v=>pct(v),full:v=>pct(v,2),note:'(수입 − 소비) ÷ 수입',back:()=>{const a=agg(p,cut);return[['수입',won(a.i)],['소비',won(a.o)],['남은 돈',won(a.s)],['목표 저축',won(S.set.saveAmt)]]}},
-    {id:'kLeft',lab:'남은 생활비',f:(k,c)=>agg(k,c).s,g:1,fm:short,full:won,note:(()=>{const v=agg(p).s-S.set.saveAmt;return v>=0?`수입 − 소비 · ${short(S.set.saveAmt,true)} 저축하려면 ${won(v)} 더 쓸 수 있어요`:`수입 − 소비 · ${short(S.set.saveAmt,true)} 저축까지 ${won(-v)} 부족해요`})(),back:()=>{const a=agg(p),n=pDays(p),dl=isCur?n-dayOff(TODAYS):0,room=Math.max(0,a.s-S.set.saveAmt);return[['수입',won(a.i)],['소비',won(a.o)],['저축 목표',won(S.set.saveAmt)],['더 쓸 수 있는 돈',won(room)],['하루 가능',dl?won(room/dl)+` (${dl}일)`:'—']]}}];
+    {id:'kSpend',lab:(isCur?'이번 달':pLabelY(p))+' 소비',f:(k,c)=>agg(k,c,true).o,g:-1,fm:short,full:won,note:crossOn()?'필터 적용: '+DIMS.flatMap(d=>[...F.cross[d]]).join(', '):'',noSpark:1,back:()=>{const t=top();return t.length?t:[['소비','없음']]}},
+    {id:'kRate',lab:'저축률',f:(k,c)=>{const a=agg(k,c);return a.i?a.s/a.i:null},g:1,rate:1,fm:v=>pct(v),full:v=>pct(v,2),note:'',noSpark:1,noFirst:1,back:()=>{const a=agg(p,cut);return[['수입',won(a.i)],['소비',won(a.o)],['남은 돈',won(a.s)],['목표 저축',won(S.set.saveAmt)]]}},
+    {id:'kLeft',lab:'남은 생활비',f:(k,c)=>agg(k,c).s,g:1,fm:short,full:won,note:(()=>{const v=agg(p).s-S.set.saveAmt;return v>=0?`${short(S.set.saveAmt,true)} 저축하려면 ${won(v)} 더 쓸 수 있어요`:`${short(S.set.saveAmt,true)} 저축까지 ${won(-v)} 부족해요`})(),noSpark:1,noDelta:1,back:()=>{const a=agg(p),n=pDays(p),dl=isCur?n-dayOff(TODAYS):0,room=Math.max(0,a.s-S.set.saveAmt);return[['수입',won(a.i)],['소비',won(a.o)],['저축 목표',won(S.set.saveAmt)],['더 쓸 수 있는 돈',won(room)],['하루 가능',dl?won(room/dl)+` (${dl}일)`:'—']]}}];
   for(const d of defs){const card=$('#'+d.id);const cur=d.f(p,cut),prev=pp>=START_P&&has(pp)?d.f(pp,cut):null;
     $('.lab',card).textContent=d.lab;$('.labb',card).textContent=d.lab+' 세부';
     const kv=$('.kv',card);countTo(kv,cur,d.fm);kv.dataset.tip=cur==null?'—':d.full(cur);kv.setAttribute('aria-label',`${d.lab} ${cur==null?'없음':d.full(cur)}`);
-    clear($('.dls',card)).append(pp<START_P?el('span',{class:'nt',text:'첫 달이라 비교할 지난달이 없어요'}):deltaEl(cur,prev,d.g,d.rate,lm));
-    $('.note',card).textContent=d.note;
+    const dls=clear($('.dls',card));const hideD=d.noDelta||(d.noFirst&&pp<START_P);if(!hideD)dls.append(pp<START_P?el('span',{class:'nt',text:'첫 달이라 비교할 지난달이 없어요'}):deltaEl(cur,prev,d.g,d.rate,lm));dls.hidden=!!hideD;
+    const nt=$('.note',card);nt.textContent=d.note;nt.hidden=!d.note;nt.classList.toggle('keep',d.id==='kLeft');
     const bk=clear($('.bk',card));for(const [a,b] of d.back())bk.append(el('dt',{text:a}),el('dd',{text:b}));
     const vals=keys.map(k=>k<=CUR?d.f(k,99):null);
-    spark($('.spk',card),keys,vals,d.id,d.full)}}
+    const sp=$('.spk',card);sp.hidden=!!d.noSpark;if(d.noSpark){clear(sp);SYNC[d.id]=()=>{}}else spark(sp,keys,vals,d.id,d.full)}}
 function spark(wrap,keys,vals,id,fmt){
   const W=wrap.clientWidth||200,H=wrap.clientHeight||48;clear(wrap);
   const pts=vals.map((v,i)=>v==null?null:[i,v]).filter(Boolean);if(pts.length<2){wrap.append(el('p',{class:'note',text:'두 달째부터 흐름이 그려져요'}));SYNC[id]=()=>{};return}
@@ -884,10 +893,12 @@ function renderGauge(){const p=refP(),wrap=$('#gaugeSvg'),info=$('#gaugeInfo');c
   const left=B-spent,dl=isCur?n-dayOff(TODAYS):0;
   clear(info).append(...[el('div',{class:'gbig'},big,el('span',{class:'lab',text:ex>0?'예산 소진 (추가 수입 포함)':'예산 소진'})),
     el('p',{text:`${won(spent)} / ${won(B)}`}),
-    ex>0&&el('p',{class:'note'},'기본 예산 ',el('b',{text:won(S.set.budget)}),' + 월급 외 수입 ',el('b',{class:'inc',text:'+'+won(ex)}),` = ${won(B)}. 들어온 만큼 더 쓸 수 있어요.`),
-    el('p',{class:'nt',text:`기간 경과 ${pct(ep,0)} · ${n}일 중 ${day}일째 (검은 눈금)`}),txOf(p).some(t=>t.pre)&&el('p',{class:'note',text:`19일 전에 쓴 ${won(PRE_SPENT)} (₩650,000 → ₩549,125)도 소비에 들어가 있어요.`}),
-    el('p',{class:'stt '+(bad?'dn':'up')},el('span',{'aria-hidden':'true',text:bad?'!':'✓'}),r>1?'예산을 넘었어요':bad?'쓰는 속도가 빨라요':'적정 속도예요'),
-    isCur&&(left>0?el('p',{class:'nt'},`남은 ${dl}일 동안 하루 `,el('b',{text:won(left/Math.max(1,dl))}),'씩 쓸 수 있어요',el('br'),el('small',{text:`(예산 ${won(B)} − 쓴 돈 ${won(spent)} = 남은 ${won(left)}) ÷ ${dl}일`})):el('p',{class:'nt dn',text:`예산보다 ${won(-left)} 더 썼어요`}))].filter(Boolean));
+    el('p',{class:'gk'},`기간 경과 ${pct(ep,0)} · ${n}일 중 ${day}일째`),
+    isCur&&el('p',{class:'gk'},`다음 월급(${pStart(addP(p,1)).getMonth()+1}월 ${PAY}일)까지 `,el('b',{text:`${Math.max(0,Math.round((pStart(addP(p,1))-TODAY)/864e5))}일`})),
+    isCur&&(left>0?el('p',{class:'gk'},`남은 ${dl}일 동안 하루 `,el('b',{text:won(left/Math.max(1,dl))}),'씩 쓸 수 있어요'):el('p',{class:'gk dn',text:`예산보다 ${won(-left)} 더 썼어요`})),
+    el('div',{class:'pace'+(bad?' bad':'')},el('p',{class:'stt '+(bad?'dn':'up')},el('span',{'aria-hidden':'true',text:bad?'!':'✓'}),r>1?'예산을 넘었어요':bad?'쓰는 속도가 빨라요':'적정 속도예요'),
+      el('div',{class:'pbar',role:'img','aria-label':`예산 ${pct(r,0)} 사용, 기간 ${pct(ep,0)} 지남`},el('i',{class:'pf',style:{width:Math.min(1,r)*100+'%'}}),el('b',{class:'pm',style:{left:`calc(${ep*100}% - 1px)`}})),
+      el('div',{class:'pl','aria-hidden':'true'},el('span',{text:`쓴 돈 ${pct(r,0)}`}),el('span',{text:`지난 날 ${pct(ep,0)}`})))].filter(Boolean));
   countTo(big,r,v=>pct(v,0));info._v=r}
 
 /* ---------- 월별 막대 ---------- */
@@ -998,7 +1009,7 @@ function renderGoal(){const box=clear($('#goalBox')),g=S.set.goal,nb=bal(CUR),sv
   const ring=el('svg',{width:160,height:160,class:'ring',role:'img','aria-label':`목표 달성률 ${pct(r,0)}`},el('circle',{cx:80,cy:80,r:64,class:'rbg'}),fg,pv);
   const head=el('div',{class:'gl2'},ring,el('div',{class:'grp'},el('span',{class:'lab',text:'순자산 / 목표'}),
     el('span',{class:'gv'},el('span',{class:'slab',text:short(sv),'data-tip':won(sv),tabindex:'0'}),el('span',{class:'gvs',text:' / '+short(g)})),
-    el('span',{class:'nt',text:`남은 금액 ${won(rem)} · 기존 자산 ${short(nb.base)}에 ${nb.add>=0?'+':''}${won(nb.add)} 모았어요`})));
+    el('span',{class:'nt',text:`남은 금액 ${won(rem)}`})));
   // 이번 달 vs 지난달 (남은 돈 = 월급 − 소비)
   const cmp=el('div',{class:'svcmp'},
     el('div',{class:'grp'},el('span',{class:'lab',text:(p===CUR?'이번 달':pLabelY(p))+' 남은 돈 (저축 예정)'}),el('span',{class:'gv2',text:won(cs)}),el('span',{class:cs>=target?'stt up':'stt dn'},el('span',{'aria-hidden':'true',text:cs>=target?'✓':'!'}),cs>=target?`목표 ${short(target,true)} 넘음 · ${won(cs-target)} 더 쓸 수 있어요`:`목표 ${short(target,true)}보다 ${won(target-cs)} 부족해요`)),
@@ -1009,7 +1020,7 @@ function renderGoal(){const box=clear($('#goalBox')),g=S.set.goal,nb=bal(CUR),sv
   // ETA
   let eta;const avg=(()=>{const a=keys.filter(k=>k<CUR).map(k=>agg(k).s).filter(x=>x>0);return a.length?a.reduce((x,y)=>x+y,0)/a.length:target})();
   if(sv>=g)eta='목표를 달성했어요! 축하해요.';else{const mo=Math.ceil(rem/Math.max(1,avg)),when=addP(CUR,mo);eta=`매달 ${short(avg,true)}씩 남기면 ${pLabelY(when)} 기간에 달성해요${when>END_P?' (8월 기간보다 늦어요)':''}.`}
-  box.append(head,cmp,el('div',{class:'grp'},el('span',{class:'lab',text:`월별 남은 돈 = 월급 − 소비 (검은 선 = 목표 ${short(target,true)})`}),bars),el('p',{class:'eta',text:eta}));
+  box.append(head,cmp,el('div',{class:'grp'},bars),el('p',{class:'eta',text:eta}));
   requestAnimationFrame(()=>fg.setAttribute('stroke-dashoffset',C*(1-r)));box._r=r;countTo(pv,r,v=>pct(v,0));box._pv=r;
   if(sv>=g&&g>0&&!S.goalHit){S.goalHit=true;save();setTimeout(()=>{confetti();toast('저축 목표를 달성했어요! 축하해요')},400)}
   if(sv<g&&S.goalHit){S.goalHit=false;save()}}
@@ -1030,8 +1041,7 @@ function renderProj(){const P=computeProj(),out=clear($('#projOut')),last=P.mid.
   const kv=el('span',{class:'kv'});kv._v=out._v;
   out.append(el('span',{class:'lab',text:'지금 추세로 가면 8월 기간 끝(9월 9일) 예상 순자산'}),kv,
     el('p',{class:'nt',text:`범위 ${short(P.lo.at(-1).net)} ~ ${short(P.hi.at(-1).net)} (생활비 ±30%)`}),
-    el('p',{},'목표 ',el('b',{text:short(S.set.goal)}),' ',gi>=0?el('b',{class:'up',text:`→ ${pLabelY(P.mid[gi].k)} 기간에 달성 예상`}):el('b',{class:'dn',text:'→ 8월까지는 어려워요'})),
-    el('p',{class:'note',text:P.enough?`19일 이후 기록된 생활비 하루 평균 ${won(P.perDay)} (한 달 약 ${won(P.perDay*30.4)})을 쓰고, 월급 ${won(S.set.salary)}에서 남은 돈이 모두 저축된다고 보고 계산했어요.`:`기록이 7일 넘게 쌓이기 전까지는 생활비 예산(월 ${won(S.set.budget)})만큼 쓰고 월급 ${won(S.set.salary)}의 나머지를 저축한다고 보고 계산해요.`}));
+    el('p',{},'목표 ',el('b',{text:short(S.set.goal)}),' ',gi>=0?el('b',{class:'up',text:`→ ${pLabelY(P.mid[gi].k)} 기간에 달성 예상`}):el('b',{class:'dn',text:'→ 8월까지는 어려워요'})));
   countTo(kv,last.net,short);out._v=last.net;drawProj()}
 function drawProj(){const wrap=$('#projSvg'),W=wrap.clientWidth;if(!W||!PJ)return;clear(wrap);const {mid,lo,hi}=PJ,H=wrap.clientHeight||220,m={l:64,r:16,t:16,b:32},pw=W-m.l-m.r,ph=H-m.t-m.b,n=mid.length;
   const ymax=nice(Math.max(S.set.goal*1.05,...hi.map(x=>x.net))),x=i=>m.l+pw*(n===1?.5:i/(n-1)),y=v=>m.t+ph-ph*Math.max(0,v)/ymax;
