@@ -643,7 +643,7 @@ function setSheet(s,anim=true,dur){const e=SH.el,was=SH.state;
   e.classList.toggle('anim',anim&&!rm());e.style.transitionDuration=(dur||(s==='closed'?225:300))+'ms';e.style.transitionTimingFunction=dur&&s==='closed'?'cubic-bezier(.5,0,.75,.2)':'';
   const y=snapY(s);SH.y=y;SH.state=s;e.style.transform=`translateY(${y}px)`;syncScrim();if(s!=='closed'){const sb=$('#sheetBody');sb.style.maxHeight=Math.max(120,e.offsetHeight-y-sb.offsetTop)+'px'}
   if(s==='closed'){setTimeout(()=>{if(SH.state==='closed')e.style.visibility='hidden'},rm()?0:(dur||225)+5);if(was!=='closed')(SH.ret?.isConnected?SH.ret:$('#fab')).focus({preventScroll:true})}}
-function openAdd(keep,preset){if(SH.state!=='closed')return;closeDrawer(false);if(!keep)resetAF();if(preset)Object.assign(AF,preset);SH.ret=document.activeElement;renderForm();setSheet(innerHeight<900?'full':'half',true,420);setTimeout(()=>$('.tsb[aria-pressed=true]')?.focus({preventScroll:true}),rm()?0:440)}
+function openAdd(keep,preset){if(SH.state!=='closed')return;closeDrawer(false);if(!keep)resetAF();if(preset)Object.assign(AF,preset);SH.ret=document.activeElement;renderForm();setSheet(innerHeight<900||innerWidth<720?'full':'half',true,420);setTimeout(()=>$('.tsb[aria-pressed=true]')?.focus({preventScroll:true}),rm()?0:440)}
 (()=>{const z=$('#shGrab');let st=null,samples=[];
   z.addEventListener('pointerdown',e=>{if(e.target.closest('button:not(.grab)'))return;st={y:e.clientY,y0:SH.y,moved:false};samples=[[performance.now(),e.clientY]];z.setPointerCapture(e.pointerId);SH.el.classList.remove('anim')});
   z.addEventListener('pointermove',e=>{if(!st)return;const dy=e.clientY-st.y;if(Math.abs(dy)>4)st.moved=true;SH.el.style.transform=`translateY(${Math.max(0,st.y0+dy)}px)`;samples.push([performance.now(),e.clientY]);if(samples.length>6)samples.shift()});
@@ -668,7 +668,7 @@ function renderForm(){const body=clear($('#sheetBody')),pane=el('div',{class:'pa
   const tsw=el('div',{class:'tsw',role:'group','aria-label':'구분'},...[['out','소비','o'],['in','수입','i']].map(([v,l,c])=>el('button',{class:'tsb '+c,type:'button','aria-pressed':String(AF.type===v),text:l,onclick:()=>{if(AF.type===v)return;AF.type=v;AF.amt='';AF.catMan=false;AF.cat=S.set.cats[0]||'';renderForm();$(`.tsb.${c}`).focus({preventScroll:true})}})));
   // 2) 금액: 추천 금액 + 작은 직접 입력
   const err=el('p',{class:'err',id:'amtErr','aria-live':'assertive'}),big=el('b',{class:'amb'+(isOut?' o':' i')});
-  const showBig=()=>{const v=amtNum();big.textContent=v?(isOut?'-':'+')+won(v):'금액을 골라 주세요';big.classList.toggle('nt',!v)};
+  const showBig=()=>{const v=amtNum();big.textContent=v?(isOut?'-':'+')+won(v):'골라 주세요';big.classList.toggle('nt',!v)};
   const inp=el('input',{class:'inp ami',id:'amtIn',inputmode:'numeric',autocomplete:'off',placeholder:'직접 입력','aria-label':'금액 직접 입력 (원)','aria-describedby':'amtErr'});
   const recs=recAmts(AF.type),grid=el('div',{class:'amg',role:'group','aria-label':'추천 금액'});
   const mark=()=>{const v=amtNum();$$('.amc',grid).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===v&&!inp.value)))};
@@ -681,18 +681,16 @@ function renderForm(){const body=clear($('#sheetBody')),pane=el('div',{class:'pa
   const drawW=()=>{clear(wk);const sel=pd(AF.date),ws=new Date(sel.getFullYear(),sel.getMonth(),sel.getDate()-sel.getDay()+7*(AF.wo||0)),days=Array.from({length:7},(_,i)=>new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+i));
     const ok=d=>{const k=ymd(d);return k>=START&&k<=MAXD},mid=days[3],nth=Math.ceil((mid.getDate()+new Date(mid.getFullYear(),mid.getMonth(),1).getDay())/7);
     const nav=(dir,lab)=>el('button',{class:'ib wkn',type:'button','aria-label':lab,disabled:!days.some(()=>true)||!(dir<0?ok(new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()-1)):ok(new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+7))),text:dir<0?'‹':'›',onclick:()=>{AF.wo=(AF.wo||0)+dir;drawW()}});
-    wk.append(el('div',{class:'wkh'},nav(-1,'지난주'),el('b',{text:`${mid.getMonth()+1}월 ${['첫째','둘째','셋째','넷째','다섯째','여섯째'][nth-1]} 주`}),nav(1,'다음 주')),
+    wk.append(el('div',{class:'wkh'},el('span',{class:'gl1',text:'날짜'}),el('span',{class:'grow'}),nav(-1,'지난주'),el('b',{class:'wkt',text:`${mid.getMonth()+1}월 ${['첫째','둘째','셋째','넷째','다섯째','여섯째'][nth-1]} 주`}),nav(1,'다음 주')),
       el('div',{class:'wkd',role:'group','aria-label':'날짜'},...days.map(d=>{const k=ymd(d),on=k===AF.date;return el('button',{class:'wdb'+(k===TODAYS?' td':'')+(d.getDay()===0?' su':''),type:'button','aria-pressed':String(on),disabled:!ok(d),'aria-label':`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일${k===TODAYS?' 오늘':''}`,onclick:()=>{AF.date=k;AF.wo=0;err.textContent='';drawW()}},el('span',{class:'wdw',text:WD[d.getDay()]}),el('b',{text:d.getDate()}))}))) };drawW();
   // 4) 카테고리 (소비만): 금액에 따라 자동 선택 + 직접 입력
   const catG=el('div',{class:'grp',hidden:!isOut}),cg=el('div',{class:'chips',role:'group','aria-label':'카테고리'});
   const cin=el('input',{class:'inp cin',id:'catIn',autocomplete:'off',maxlength:12,placeholder:'직접 입력','aria-label':'카테고리 직접 입력'});
-  const cHint=el('p',{class:'nt chint'});
-  function drawC(){clear(cg);const custom=AF.cat&&!S.set.cats.includes(AF.cat);
-    S.set.cats.forEach(c=>{const on=AF.cat===c&&!custom,auto=on&&!AF.catMan;cg.append(el('button',{class:'chip',type:'button','aria-pressed':String(on),onclick:()=>{AF.cat=c;AF.catMan=true;cin.value='';drawC()}},c,auto?el('span',{class:'cauto',text:'자동'}):''))});
-    if(document.activeElement!==cin)cin.value=custom?AF.cat:'';
-    cHint.textContent=AF.catMan?'직접 고른 카테고리예요':'₩10,000 이하는 식비, 넘으면 외출비로 자동 선택돼요'}
+  function drawC(){$$('.chip',cg).forEach(x=>x.remove());const custom=AF.cat&&!S.set.cats.includes(AF.cat),ref=cin.parentNode===cg?cin:null;
+    S.set.cats.forEach(c=>{const on=AF.cat===c&&!custom,auto=on&&!AF.catMan;cg.insertBefore(el('button',{class:'chip',type:'button','aria-pressed':String(on),onclick:()=>{AF.cat=c;AF.catMan=true;cin.value='';drawC()}},c,auto?el('span',{class:'cauto',text:'자동'}):''),ref)});
+    if(document.activeElement!==cin)cin.value=custom?AF.cat:'';cin.classList.toggle('on',!!custom);if(!ref)cg.append(cin)}
   cin.addEventListener('input',()=>{const v=cin.value.trim();if(v){AF.cat=v;AF.catMan=true}else{AF.catMan=false;AF.cat=S.set.cats[0]||'';autoCat()}drawC()});
-  drawC();catG.append(el('span',{class:'gl1',text:'카테고리'}),cg,el('label',{class:'cinw'},el('span',{class:'nt',text:'직접 입력'}),cin),cHint);
+  drawC();catG.append(el('span',{class:'gl1',text:'카테고리'}),cg);
   // 저장
   const sv=el('button',{class:'btn pri morph',type:'button'},el('span',{class:'ml',text:'저장'}),el('span',{class:'spn','aria-hidden':'true'},el('i')),el('span',{class:'okk','aria-hidden':'true'},el('svg',{viewBox:'0 0 24 24',width:24,height:24,class:'ic'},el('path',{d:ICON.check}))));
   const go=()=>{const v=amtNum();if(!v){const msg=AF.amt?'숫자만 입력해 주세요':'금액을 골라 주세요';err.textContent=msg;inp.setAttribute('aria-invalid','true');shake(grid,msg);return}
@@ -702,8 +700,8 @@ function renderForm(){const body=clear($('#sheetBody')),pane=el('div',{class:'pa
   sv.addEventListener('click',go);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});cin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
   autoCat();drawC();mark();showBig();
   pane.append(tsw,
-    el('div',{class:'grp'},el('div',{class:'amh'},el('span',{class:'gl1',text:'금액'}),el('span',{class:'aitag'},el('span',{'aria-hidden':'true',text:'✦ '}),'AI 추천')),big,grid,el('p',{class:'nt amnote',text:'내 기록에서 자주·최근에 쓴 금액을 골라 보여 줘요. 점(•)은 내가 자주 쓴 금액이에요.'}),err),
-    el('div',{class:'grp'},el('span',{class:'gl1',text:'날짜'}),wk),
+    el('div',{class:'grp'},el('div',{class:'amh'},el('span',{class:'gl1',text:'금액'}),el('span',{class:'aitag',title:'내 기록에서 자주·최근에 쓴 금액이에요. 점(•)은 자주 쓴 금액'},el('span',{'aria-hidden':'true',text:'✦ '}),'AI 추천'),el('span',{class:'grow'}),big),grid,err),
+    el('div',{class:'grp'},wk),
     catG,el('div',{class:'navr'},sv));
   body.append(pane)}
 async function saveTx(btn,amt){if(btn.dataset.st)return;btn.dataset.st='1';btn.setAttribute('aria-label','저장 중');btn.style.width=btn.offsetWidth+'px';void btn.offsetWidth;btn.classList.add('ld');btn.style.width='48px';
