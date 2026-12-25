@@ -527,6 +527,17 @@ textarea.inp{padding:8px 16px;min-height:96px;resize:vertical}
 .chint{font-size:13px}
 .chip[aria-pressed=true] .cauto{background:#ffffff33;color:inherit}
 #sheet .err:empty{display:none}
+/* 기록 입력창: 가운데 아이콘 버튼 */
+.fib{position:relative;justify-self:center;display:flex;justify-content:center;gap:8px;padding:8px;border-radius:24px;background:var(--soft)}
+.find{position:absolute;top:8px;bottom:8px;left:0;width:0;border-radius:16px;background:var(--ink);box-shadow:0 4px 16px #0b1f3a33}
+.fic{position:relative;display:grid;justify-items:center;align-content:center;gap:0;min-width:88px;min-height:72px;padding:8px;border:0;border-radius:16px;background:none;color:var(--ink2);font:inherit;cursor:pointer;transition:color 200ms var(--e)}
+.fic[aria-selected=true]{color:var(--card)}
+.fic .ic{width:24px;height:24px}
+.fil{font-size:12px;font-weight:700}
+.fiv{display:block;font-size:14px;font-weight:800;max-width:6.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.fic[aria-selected=true] .fiv{color:inherit}
+.fst{display:grid}.fpn{display:grid;gap:8px;align-content:start}.fpn[hidden]{display:none}
+.wkt{flex:1}
 #sheet .pane{gap:16px}@media(max-width:480px){#sheet .btn[data-snap]{display:none}}@media(max-height:720px){#sheet .pane{gap:8px}#sheet .tsb{min-height:48px}}#sheet .sb{padding:16px 24px 24px}#sheet .grp{gap:8px}
 /* 모바일에서 화면이 좌우로 밀리지 않게 */
 html,body{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}

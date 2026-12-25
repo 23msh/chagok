@@ -537,6 +537,17 @@ textarea.inp{padding:8px 16px;min-height:96px;resize:vertical}
 .chint{font-size:13px}
 .chip[aria-pressed=true] .cauto{background:#ffffff33;color:inherit}
 #sheet .err:empty{display:none}
+/* 기록 입력창: 가운데 아이콘 버튼 */
+.fib{position:relative;justify-self:center;display:flex;justify-content:center;gap:8px;padding:8px;border-radius:24px;background:var(--soft)}
+.find{position:absolute;top:8px;bottom:8px;left:0;width:0;border-radius:16px;background:var(--ink);box-shadow:0 4px 16px #0b1f3a33}
+.fic{position:relative;display:grid;justify-items:center;align-content:center;gap:0;min-width:88px;min-height:72px;padding:8px;border:0;border-radius:16px;background:none;color:var(--ink2);font:inherit;cursor:pointer;transition:color 200ms var(--e)}
+.fic[aria-selected=true]{color:var(--card)}
+.fic .ic{width:24px;height:24px}
+.fil{font-size:12px;font-weight:700}
+.fiv{display:block;font-size:14px;font-weight:800;max-width:6.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.fic[aria-selected=true] .fiv{color:inherit}
+.fst{display:grid}.fpn{display:grid;gap:8px;align-content:start}.fpn[hidden]{display:none}
+.wkt{flex:1}
 #sheet .pane{gap:16px}@media(max-width:480px){#sheet .btn[data-snap]{display:none}}@media(max-height:720px){#sheet .pane{gap:8px}#sheet .tsb{min-height:48px}}#sheet .sb{padding:16px 24px 24px}#sheet .grp{gap:8px}
 /* 모바일에서 화면이 좌우로 밀리지 않게 */
 html,body{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
@@ -1400,7 +1411,7 @@ function closeDetail(quick){const panel=$('#detail');if(panel.hidden)return;cons
 
 /* ---------- 바텀시트: 소비·수입 기록 ---------- */
 const SH={el:$('#sheet'),y:0,state:'closed',ret:null};
-const AF={};function resetAF(){Object.assign(AF,{type:'out',amt:'',date:TODAYS<START?START:TODAYS>MAXD?MAXD:TODAYS,cat:S.set.cats[0]||'',catMan:false,wo:0,memo:''})}
+const AF={};function resetAF(){Object.assign(AF,{type:'out',amt:'',date:TODAYS<START?START:TODAYS>MAXD?MAXD:TODAYS,cat:S.set.cats[0]||'',catMan:false,wo:0,tab:'amt',memo:''})}
 const snapY=s=>{const H=SH.el.offsetHeight;return s==='full'?0:s==='half'?Math.round(H*.42):H};
 function setSheet(s,anim=true,dur){const e=SH.el,was=SH.state;if(was==='closed'&&s!=='closed')lockBody(true);else if(was!=='closed'&&s==='closed')lockBody(false);
   if(s!=='closed'&&was==='closed'){e.style.visibility='visible';e.classList.remove('anim');e.style.transform=`translateY(${e.offsetHeight}px)`;void e.offsetWidth}
@@ -1427,12 +1438,12 @@ function recAmts(type){const now=TODAY.getTime(),sc=new Map();
 const amtNum=()=>{const r=String(AF.amt).replace(/[,\s원₩]/g,'');return /^\d+$/.test(r)?+r:0};
 // 소비 카테고리 자동 선택: ₩10,000 이하 식비, 넘으면 외출비 (직접 고르거나 적으면 그대로 둬요)
 function autoCat(){if(AF.type!=='out'||AF.catMan)return;const v=amtNum();if(v>0)AF.cat=v<=10000?'식비':'외출비'}
-function renderForm(){const body=clear($('#sheetBody')),pane=el('div',{class:'pane'}),isOut=AF.type==='out';
+function renderForm(){const body=clear($('#sheetBody')),pane=el('div',{class:'pane'}),isOut=AF.type==='out';let fvals=null;
   // 1) 구분: 크게 반반
   const tsw=el('div',{class:'tsw',role:'group','aria-label':'구분'},...[['out','소비','o'],['in','수입','i']].map(([v,l,c])=>el('button',{class:'tsb '+c,type:'button','aria-pressed':String(AF.type===v),text:l,onclick:()=>{if(AF.type===v)return;AF.type=v;AF.amt='';AF.catMan=false;AF.cat=S.set.cats[0]||'';renderForm();$(`.tsb.${c}`).focus({preventScroll:true})}})));
   // 2) 금액: 추천 금액 + 작은 직접 입력
   const err=el('p',{class:'err',id:'amtErr','aria-live':'assertive'}),big=el('b',{class:'amb'+(isOut?' o':' i')});
-  const showBig=()=>{const v=amtNum();big.textContent=v?(isOut?'-':'+')+won(v):'골라 주세요';big.classList.toggle('nt',!v)};
+  const showBig=()=>{const v=amtNum();big.textContent=v?(isOut?'-':'+')+won(v):'골라 주세요';big.classList.toggle('nt',!v);sum()};
   const inp=el('input',{class:'inp ami',id:'amtIn',inputmode:'numeric',autocomplete:'off',placeholder:'직접 입력','aria-label':'금액 직접 입력 (원)','aria-describedby':'amtErr'});
   const recs=recAmts(AF.type),grid=el('div',{class:'amg',role:'group','aria-label':'추천 금액'});
   const mark=()=>{const v=amtNum();$$('.amc',grid).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===v&&!inp.value)))};
@@ -1445,29 +1456,53 @@ function renderForm(){const body=clear($('#sheetBody')),pane=el('div',{class:'pa
   const drawW=()=>{clear(wk);const sel=pd(AF.date),ws=new Date(sel.getFullYear(),sel.getMonth(),sel.getDate()-sel.getDay()+7*(AF.wo||0)),days=Array.from({length:7},(_,i)=>new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+i));
     const ok=d=>{const k=ymd(d);return k>=START&&k<=MAXD},mid=days[3],nth=Math.ceil((mid.getDate()+new Date(mid.getFullYear(),mid.getMonth(),1).getDay())/7);
     const nav=(dir,lab)=>el('button',{class:'ib wkn',type:'button','aria-label':lab,disabled:!days.some(()=>true)||!(dir<0?ok(new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()-1)):ok(new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+7))),text:dir<0?'‹':'›',onclick:()=>{AF.wo=(AF.wo||0)+dir;drawW()}});
-    wk.append(el('div',{class:'wkh'},el('span',{class:'gl1',text:'날짜'}),el('span',{class:'grow'}),nav(-1,'지난주'),el('b',{class:'wkt',text:`${mid.getMonth()+1}월 ${['첫째','둘째','셋째','넷째','다섯째','여섯째'][nth-1]} 주`}),nav(1,'다음 주')),
-      el('div',{class:'wkd',role:'group','aria-label':'날짜'},...days.map(d=>{const k=ymd(d),on=k===AF.date;return el('button',{class:'wdb'+(k===TODAYS?' td':'')+(d.getDay()===0?' su':''),type:'button','aria-pressed':String(on),disabled:!ok(d),'aria-label':`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일${k===TODAYS?' 오늘':''}`,onclick:()=>{AF.date=k;AF.wo=0;err.textContent='';drawW()}},el('span',{class:'wdw',text:WD[d.getDay()]}),el('b',{text:d.getDate()}))}))) };drawW();
+    wk.append(el('div',{class:'wkh'},nav(-1,'지난주'),el('b',{class:'wkt',text:`${mid.getMonth()+1}월 ${['첫째','둘째','셋째','넷째','다섯째','여섯째'][nth-1]} 주`}),nav(1,'다음 주')),
+      el('div',{class:'wkd',role:'group','aria-label':'날짜'},...days.map(d=>{const k=ymd(d),on=k===AF.date;return el('button',{class:'wdb'+(k===TODAYS?' td':'')+(d.getDay()===0?' su':''),type:'button','aria-pressed':String(on),disabled:!ok(d),'aria-label':`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일${k===TODAYS?' 오늘':''}`,onclick:()=>{AF.date=k;AF.wo=0;err.textContent='';drawW();sum()}},el('span',{class:'wdw',text:WD[d.getDay()]}),el('b',{text:d.getDate()}))}))) };drawW();
   // 4) 카테고리 (소비만): 금액에 따라 자동 선택 + 직접 입력
   const catG=el('div',{class:'grp',hidden:!isOut}),cg=el('div',{class:'chips',role:'group','aria-label':'카테고리'});
   const cin=el('input',{class:'inp cin',id:'catIn',autocomplete:'off',maxlength:12,placeholder:'직접 입력','aria-label':'카테고리 직접 입력'});
   function drawC(){$$('.chip',cg).forEach(x=>x.remove());const custom=AF.cat&&!S.set.cats.includes(AF.cat),ref=cin.parentNode===cg?cin:null;
     S.set.cats.forEach(c=>{const on=AF.cat===c&&!custom,auto=on&&!AF.catMan;cg.insertBefore(el('button',{class:'chip',type:'button','aria-pressed':String(on),onclick:()=>{AF.cat=c;AF.catMan=true;cin.value='';drawC()}},c,auto?el('span',{class:'cauto',text:'자동'}):''),ref)});
-    if(document.activeElement!==cin)cin.value=custom?AF.cat:'';cin.classList.toggle('on',!!custom);if(!ref)cg.append(cin)}
+    if(document.activeElement!==cin)cin.value=custom?AF.cat:'';cin.classList.toggle('on',!!custom);if(!ref)cg.append(cin);sum()}
   cin.addEventListener('input',()=>{const v=cin.value.trim();if(v){AF.cat=v;AF.catMan=true}else{AF.catMan=false;AF.cat=S.set.cats[0]||'';autoCat()}drawC()});
-  drawC();catG.append(el('span',{class:'gl1',text:'카테고리'}),cg);
+  drawC();
   // 저장
   const sv=el('button',{class:'btn pri morph',type:'button'},el('span',{class:'ml',text:'저장'}),el('span',{class:'spn','aria-hidden':'true'},el('i')),el('span',{class:'okk','aria-hidden':'true'},el('svg',{viewBox:'0 0 24 24',width:24,height:24,class:'ic'},el('path',{d:ICON.check}))));
-  const go=()=>{const v=amtNum();if(!v){const msg=AF.amt?'숫자만 입력해 주세요':'금액을 골라 주세요';err.textContent=msg;inp.setAttribute('aria-invalid','true');shake(grid,msg);return}
-    if(!AF.date||AF.date<START||AF.date>MAXD){const m=`날짜는 2026.12.19 ~ ${END_D.replace(/-/g,'.').replace(/\.0/g,'.')} 사이로 골라 주세요`;err.textContent=m;shake(wk,m);return}
+  const go=()=>{const v=amtNum();if(!v){const msg=AF.amt?'숫자만 입력해 주세요':'금액을 골라 주세요';if(AF.tab!=='amt')goTab('amt',true);err.textContent=msg;inp.setAttribute('aria-invalid','true');shake(grid,msg);return}
+    if(!AF.date||AF.date<START||AF.date>MAXD){const m=`날짜는 2026.12.19 ~ ${END_D.replace(/-/g,'.').replace(/\.0/g,'.')} 사이로 골라 주세요`;if(AF.tab!=='date')goTab('date',true);err.textContent=m;shake(wk,m);return}
     if(AF.type==='out'&&!AF.cat.trim()){AF.cat=v<=10000?'식비':'외출비'}
     saveTx(sv,v)};
   sv.addEventListener('click',go);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});cin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
-  autoCat();drawC();mark();showBig();
-  pane.append(tsw,
-    el('div',{class:'grp'},el('div',{class:'amh'},el('span',{class:'gl1',text:'금액'}),el('span',{class:'aitag',title:'내 기록에서 자주·최근에 쓴 금액이에요. 점(•)은 자주 쓴 금액'},el('span',{'aria-hidden':'true',text:'✦ '}),'AI 추천'),el('span',{class:'grow'}),big),grid,err),
-    el('div',{class:'grp'},wk),
-    catG,el('div',{class:'navr'},sv));
-  body.append(pane)}
+  // 5) 가운데 아이콘 버튼: 누른 항목만 보여 줘요
+  const ICW='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM7.5 9l1.6 6 1.6-5h.6l1.6 5 1.6-6M7 12h10',ICT='M3 12V4h8l9 9-8 8zM7.5 7.5h.01';
+  const aitag=el('span',{class:'aitag',title:'내 기록에서 자주·최근에 쓴 금액이에요. 점(•)은 자주 쓴 금액'},el('span',{'aria-hidden':'true',text:'✦ '}),'AI 추천');
+  const P={amt:el('div',{class:'fpn',role:'tabpanel',id:'fp-amt','aria-labelledby':'ft-amt'},el('div',{class:'amh'},aitag,el('span',{class:'grow'}),big),grid),
+    date:el('div',{class:'fpn',role:'tabpanel',id:'fp-date','aria-labelledby':'ft-date'},wk),
+    cat:el('div',{class:'fpn',role:'tabpanel',id:'fp-cat','aria-labelledby':'ft-cat'},cg,el('p',{class:'nt chint',text:'₩10,000 이하는 식비, 넘으면 외출비로 자동 선택돼요'}))};
+  const tabs=[['amt','금액',ICW],['date','날짜',ICON.cal],['cat','카테고리',ICT]].filter(t=>isOut||t[0]!=='cat');
+  if(!tabs.some(t=>t[0]===AF.tab))AF.tab='amt';
+  const ind=el('span',{class:'find','aria-hidden':'true'}),fv={};
+  const bar=el('div',{class:'fib',role:'tablist','aria-label':'입력 항목'},ind,...tabs.map(([k,l,d])=>{fv[k]=el('b',{class:'fiv'});return el('button',{class:'fic',type:'button',role:'tab',id:'ft-'+k,'aria-controls':'fp-'+k,'aria-selected':String(AF.tab===k),tabindex:AF.tab===k?0:-1,'data-k':k,onclick:()=>goTab(k,true)},el('span',{class:'fii','aria-hidden':'true'},el('svg',{viewBox:'0 0 24 24',width:24,height:24,class:'ic'},el('path',{d}))),el('span',{class:'fil',text:l}),fv[k])}));
+  bar.addEventListener('keydown',e=>{const i=tabs.findIndex(t=>t[0]===AF.tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const k=tabs[(i+d+tabs.length)%tabs.length][0];goTab(k,true);$(`#ft-${k}`).focus()});
+  const stage=el('div',{class:'fst'},...tabs.map(t=>P[t[0]]));
+  // 오버슈트 모핑: 선택 표시가 늘어났다가 새 자리로 튕기며 줄어들어요
+  function moveInd(anim){const b=bar.querySelector(`[data-k="${AF.tab}"]`);if(!b||!b.offsetWidth)return;const to={x:b.offsetLeft,w:b.offsetWidth},from=ind._r;ind.style.transform=`translateX(${to.x}px)`;ind.style.width=to.w+'px';
+    if(anim&&from&&!rm()&&(from.x!==to.x)){const L=Math.min(from.x,to.x),W=Math.max(from.x+from.w,to.x+to.w)-L;const o=to.x>from.x?7:-7;ind.animate([{transform:`translateX(${from.x}px)`,width:from.w+'px',easing:'cubic-bezier(.4,0,.2,1)'},{transform:`translateX(${L}px)`,width:W+'px',offset:.38,easing:'cubic-bezier(.3,0,.2,1)'},{transform:`translateX(${to.x+o}px)`,width:to.w+'px',offset:.72,easing:'cubic-bezier(.4,0,.3,1)'},{transform:`translateX(${to.x-o*.35}px)`,width:to.w+'px',offset:.88},{transform:`translateX(${to.x}px)`,width:to.w+'px'}],{duration:520})}ind._r=to}
+  // 스태거: 항목이 하나씩 살짝 커졌다가 제자리에 앉아요
+  function stagger(nodes,base=0,step=32){if(rm())return;[...nodes].forEach((n,i)=>n.animate([{opacity:0,transform:'translateY(12px) scale(.8)'},{opacity:1,transform:'translateY(0) scale(1.06)',offset:.62},{opacity:1,transform:'none'}],{duration:440,delay:base+i*step,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}
+  const items=k=>P[k].querySelectorAll('.amh,.amc,.amiw,.wkh,.wdb,.chip,.cin,.chint');
+  function goTab(k,anim){const h0=stage.offsetHeight;AF.tab=k;
+    $$('.fic',bar).forEach(b=>{const on=b.dataset.k===k;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});
+    for(const t of tabs)P[t[0]].hidden=t[0]!==k;moveInd(anim);
+    if(anim&&!rm()){const h1=stage.offsetHeight;stage.style.overflow='hidden';stage.animate([{height:h0+'px'},{height:h1+'px'}],{duration:440,easing:'cubic-bezier(.34,1.45,.64,1)'}).onfinish=()=>{stage.style.overflow=''};stagger(items(k),40)}}
+  function sum(){if(!fvals)return;const v=amtNum(),d=pd(AF.date),put=(k,t)=>{const n=fvals[k];if(!n||n.textContent===t)return;const had=n.textContent;n.textContent=t;if(had&&!rm())n.animate([{transform:'scale(1)'},{transform:'scale(1.25)',offset:.4},{transform:'scale(1)'}],{duration:360,easing:'cubic-bezier(.34,1.56,.64,1)'})};
+    put('amt',v?nf.format(v):'선택');put('date',`${d.getMonth()+1}.${d.getDate()} ${WD[d.getDay()]}`);put('cat',AF.cat||'선택')}
+  fvals=fv;autoCat();drawC();mark();showBig();sum();
+  for(const t of tabs)P[t[0]].hidden=t[0]!==AF.tab;
+  pane.append(tsw,bar,stage,err,el('div',{class:'navr'},sv));
+  body.append(pane);moveInd(false);requestAnimationFrame(()=>moveInd(false));setTimeout(()=>moveInd(false),300);
+  // 열릴 때: 구분 → 아이콘 버튼 → 항목 순서로 차례차례 나타나요
+  stagger([...tsw.children,...bar.querySelectorAll('.fic')],120,50);stagger(items(AF.tab),120+50*(2+tabs.length),28)}
 async function saveTx(btn,amt){if(btn.dataset.st)return;btn.dataset.st='1';btn.setAttribute('aria-label','저장 중');btn.style.width=btn.offsetWidth+'px';void btn.offsetWidth;btn.classList.add('ld');btn.style.width='48px';
   const cat=AF.type==='out'?AF.cat.trim():'';if(cat&&!S.set.cats.includes(cat)&&S.set.cats.length<8)S.set.cats.push(cat);
   const t={id:nid(),date:AF.date,type:AF.type,amt:Math.round(amt),cat,memo:'',c:Date.now()};
