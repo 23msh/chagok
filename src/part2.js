@@ -15,7 +15,8 @@ function el(t,a,...kids){
   return e}
 const clear=n=>{n.replaceChildren();return n};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const ICON={flip:'M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',expand:'M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7',dots:'M5 12h.01M12 12h.01M19 12h.01',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',close:'M6 6l12 12M18 6L6 18',chev:'M6 9l6 6 6-6',check:'M5 12l5 5 9-10',sun:'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'};
+// 아이콘은 무료 세트 Lucide(ISC 라이선스) 하나에서만 골라 써요
+const ICON={flip:'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5',search:'M21 21l-4.34-4.34M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0',cal:'M8 2v3M16 2v3M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2zM3 9h18',expand:'M15 3h6v6M21 3l-7 7M3 21l7-7M9 21H3v-6',dots:'M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',grip:'M8 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M8 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M8 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M14 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M14 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M14 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',close:'M18 6 6 18M6 6l12 12',chev:'M6 9l6 6 6-6',check:'M20 6 9 17l-5-5',sun:'M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'};
 const icon=(n,cls='')=>el('svg',{viewBox:'0 0 24 24',width:20,height:20,class:'ic '+cls,'aria-hidden':'true'},el('path',{d:ICON[n]}));
 const nf=new Intl.NumberFormat('ko-KR');
 const won=n=>(n<0?'-':'')+'₩'+nf.format(Math.round(Math.abs(n)));
@@ -699,8 +700,8 @@ function renderForm(){const body=clear($('#sheetBody')),pane=el('div',{class:'pa
     saveTx(sv,v)};
   sv.addEventListener('click',go);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});cin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
   // 5) 가운데 아이콘 버튼: 누른 항목만 보여 줘요
-  const ICW='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM7.5 9l1.6 6 1.6-5h.6l1.6 5 1.6-6M7 12h10',ICT='M3 12V4h8l9 9-8 8zM7.5 7.5h.01';
-  const aitag=el('span',{class:'aitag',title:'내 기록에서 자주·최근에 쓴 금액이에요. 점(•)은 자주 쓴 금액'},el('span',{'aria-hidden':'true',text:'✦ '}),'AI 추천');
+  const ICW='M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',ICT='M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42zM7 7.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0';
+  const aitag=el('span',{class:'aitag',title:'내 기록에서 자주·최근에 쓴 금액이에요. 점(•)은 자주 쓴 금액'},'AI 추천');
   const P={amt:el('div',{class:'fpn',role:'tabpanel',id:'fp-amt','aria-labelledby':'ft-amt'},el('div',{class:'amh'},aitag,el('span',{class:'grow'}),big),grid),
     date:el('div',{class:'fpn',role:'tabpanel',id:'fp-date','aria-labelledby':'ft-date'},wk),
     cat:el('div',{class:'fpn',role:'tabpanel',id:'fp-cat','aria-labelledby':'ft-cat'},cg,el('p',{class:'nt chint',text:'₩10,000 이하는 식비, 넘으면 외출비로 자동 선택돼요'}))};
@@ -776,8 +777,8 @@ function collapse(card){const ph=card._ph,b=$('.xp',card);
 const SECT=()=>$$('#grid>.sect').map(x=>[x.querySelector('.sn').textContent+' '+x.querySelector('h2').textContent,x.id]);
 function goSect(id){showSec(id,true)}
 /* ---------- 주사위 6 버튼: 화면을 여섯 묶음으로 나눠 누른 것만 보여 줘요 ---------- */
-const SECS=[['secCal','캘린더',ICON.cal],['secFlow','이번 달 흐름','M3 17l6-6 4 4 8-8M15 7h6v6'],['secGoal','저축 목표','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 12h.01'],
-  ['secTrend','현재 추세','M4 4v16h16M7.5 15l4-4 3 3 5-6'],['secSpend','소비 분석','M12 3v9h9a9 9 0 1 1-9-9zM15 3.5A9 9 0 0 1 20.5 9H15z'],['secRec','기록 내역','M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01']];
+const SECS=[['secCal','캘린더',ICON.cal],['secFlow','이번 달 흐름','M16 7h6v6M22 7l-8.5 8.5-5-5L2 17'],['secGoal','저축 목표','M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'],
+  ['secTrend','현재 추세','M3 3v16a2 2 0 0 0 2 2h16M19 9l-5 5-4-4-3 3'],['secSpend','소비 분석','M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1zM21.21 15.89A10 10 0 1 1 8 2.83'],['secRec','기록 내역','M3 5h.01M3 12h.01M3 19h.01M8 5h13M8 12h13M8 19h13']];
 let CURSEC=(()=>{try{const v=localStorage.getItem('gagyebu.sec');return SECS.some(x=>x[0]===v)?v:'secCal'}catch(e){return'secCal'}})();
 function initDice(){const g=$('#grid');let cur=null;
   for(const n of [...g.children]){if(n.classList.contains('sect'))cur=n.id;if(cur)n.dataset.sec=cur}
