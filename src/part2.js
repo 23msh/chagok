@@ -808,6 +808,14 @@ const NEWS=[
   ['근원물가 2.9%, 전체 물가보다 높아','외식·서비스 값은 꾸준히 올라요. 외출비 한도를 미리 정해 두면 덜 새요.','국가데이터처 · 2026.12.2'],
 ];
 const NAT=[['전국 물가',2.7],['가공식품',3.2]];
+// 출처가 분명한 명언·속담만 골랐어요
+const QUOTES=[
+  ['작은 지출을 조심하라. 작은 구멍 하나가 큰 배를 가라앉힌다.','벤저민 프랭클린 · 『부자가 되는 길』(1758)'],
+  ['가격은 당신이 내는 것이고, 가치는 당신이 얻는 것이다.','워런 버핏 · 2008년 주주 서한'],
+  ['연 수입 20파운드에 지출 19파운드 19실링 6펜스면 행복, 지출 20파운드 6펜스면 불행.','찰스 디킨스 · 『데이비드 코퍼필드』'],
+  ['시간은 돈이라는 것을 기억하라.','벤저민 프랭클린 · 「젊은 상인에게 주는 충고」(1748)'],
+  ['티끌 모아 태산.','우리 속담'],
+];
 let newsI=Math.floor(TODAY/864e5)%NEWS.length;
 function initInfo(){const w=el('section',{id:'info',class:'info','aria-label':'저축 소식'});
   const n=el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:'오늘의 저축 한 줄'}),el('span',{class:'itag g',text:'뉴스'})),
@@ -815,8 +823,8 @@ function initInfo(){const w=el('section',{id:'info',class:'info','aria-label':'�
     el('div',{class:'ift'},el('span',{class:'isrc',id:'nwS'}),el('button',{class:'btn ghost inx',type:'button','aria-label':'다른 소식 보기',onclick:()=>{newsI=(newsI+1)%NEWS.length;drawNews(true)}},'다음 ›')));
   const k=(id,l,v,sub)=>el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:l}),el('span',{class:'itag',text:sub})),el('div',{class:'ibig',id,text:v}));
   const row=el('div',{class:'irow'},k('irRate','기준금리','3.25%','11.26 인상'),k('irCpi','물가 상승률','2.7%','11월'));
-  const tip=el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:'그래서 나는?'}),el('span',{class:'itag g',text:'풀이'})),
-    el('p',{class:'itx',text:'적금 금리가 물가 상승률(2.7%)보다 낮으면 이자를 받아도 돈의 실제 가치는 줄어요. 새 적금은 금리부터 비교해 보세요.'}),el('span',{class:'isrc',text:'출처 · 한국은행, 국가데이터처'}));
+  const tip=el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:'오늘의 경제 명언'})),
+    el('blockquote',{class:'iqt',id:'qtT'}),el('span',{class:'isrc',id:'qtS'}));
   const vs=el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:'나 vs 전국'}),el('span',{class:'itag',text:'1년 전 대비 · 지난 기간 대비'})),el('div',{class:'icmp',id:'vsRows'}),
     el('p',{class:'itx',id:'vsNote'}),el('span',{class:'isrc',text:'내 기록은 이 기기 안에서만 계산해요 · 출처 · 국가데이터처 11월 소비자물가'}));
   w.append(n,row,tip,vs,el('p',{class:'iasof',text:INFO_ASOF+' · 앱을 업데이트할 때 새 자료로 바뀌어요'}));return w}
@@ -828,7 +836,7 @@ function mySpendChange(){const k=CUR,d=dayOff(TODAYS),pk=addP(k,-1);
   const sumTo=(key)=>S.tx.filter(t=>live(t)&&t.type==='out'&&periodOf(t.date)===key&&dayOff(t.date)<=d).reduce((a,t)=>a+t.amt,0);
   const now=sumTo(k),prev=sumTo(pk);
   return prev>0?{pct:Math.round((now-prev)/prev*1000)/10}:null}
-function renderInfo(){if(!$('#info'))return;drawNews(false);const rows=$('#vsRows');clear(rows);const me=mySpendChange();
+function renderInfo(){if(!$('#info'))return;drawNews(false);{const [q,w]=QUOTES[(Math.floor(TODAY/864e5)+2)%QUOTES.length];$('#qtT').textContent='“'+q+'”';$('#qtS').textContent=w}const rows=$('#vsRows');clear(rows);const me=mySpendChange();
   const all=[...NAT.map(([l,v])=>[l,v,false]),['내 소비',me?me.pct:null,true]],mx=Math.max(4,...all.filter(x=>x[1]!=null).map(x=>Math.abs(x[1])));
   all.forEach(([l,v,mine])=>{const bar=el('i',{class:'ibar'},el('b',{style:{width:v==null?'0':Math.max(4,Math.abs(v)/mx*100)+'%'},class:mine?'me':''}));
     rows.append(el('div',{class:'ivr'+(mine?' mine':'')},el('span',{text:l}),bar,el('b',{text:v==null?'—':(v>0?'+':'')+v+'%'})))});
