@@ -782,10 +782,10 @@ let CURSEC=(()=>{try{const v=localStorage.getItem('gagyebu.sec');return SECS.som
 function initDice(){const g=$('#grid');let cur=null;
   for(const n of [...g.children]){if(n.classList.contains('sect'))cur=n.id;if(cur)n.dataset.sec=cur}
   const blob=el('span',{class:'dblob','aria-hidden':'true'});
-  const dice=el('nav',{id:'dice',class:'dice','aria-label':'보고 싶은 화면 고르기'},blob,...SECS.map(([id,l,d],i)=>{const sub=id==='secFlow'?el('small',{class:'dsub',text:'남은 생활비'}):'';
+  const dice=el('nav',{id:'dice',class:'dice','aria-label':'보고 싶은 화면 고르기'},blob,...SECS.map(([id,l,d],i)=>{const sub=el('small',{class:'dsub',text:BBSUB[id]||''});
     return el('button',{class:'dpip',type:'button','data-s':id,'aria-haspopup':'dialog',onclick:()=>showSec(id,true)},
-      el('span',{class:'dico','aria-hidden':'true'},el('svg',{viewBox:'0 0 24 24',width:24,height:24,class:'ic'},el('path',{d}))),el('span',{class:'dlab',text:l}),sub)}));
-  g.prepend(dice);dice.after(initInfo());for(const n of g.children)if(n.dataset.sec)n.classList.add('secoff');$$('.dpip',dice).forEach(b=>b.classList.toggle('on',b.dataset.s===CURSEC));initSecSheet()}
+      el('span',{class:'dico','aria-hidden':'true'},el('svg',{viewBox:'0 0 24 24',width:24,height:24,class:'ic'},el('path',{d}))),el('span',{class:'dcode',text:BBCODE[id]+' <GO>'}),el('span',{class:'dlab',text:l}),sub,BBSPK[id]?el('svg',{class:'dspk',viewBox:'0 0 100 16',preserveAspectRatio:'none','aria-hidden':'true'},el('polyline',{})):'')}));
+  g.prepend(dice);dice.before(initTop());dice.after(initInfo());for(const n of g.children)if(n.dataset.sec)n.classList.add('secoff');$$('.dpip',dice).forEach(b=>b.classList.toggle('on',b.dataset.s===CURSEC));initSecSheet()}
 // 오버슈트 모핑: 선택 표시가 두 칸을 덮을 만큼 늘어났다가 새 칸으로 튕기며 들어가요
 function moveBlob(anim){const dice=$('#dice'),b=dice&&$(`.dpip[data-s="${CURSEC}"]`,dice),blob=dice&&$('.dblob',dice);if(!b||!b.offsetWidth)return;
   const to={x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight},fr=blob._r,css=r=>({transform:`translate(${r.x}px,${r.y}px)`,width:r.w+'px',height:r.h+'px'});
@@ -797,6 +797,27 @@ function moveBlob(anim){const dice=$('#dice'),b=dice&&$(`.dpip[data-s="${CURSEC}
   blob._r=to}
 function showSec(id,anim){if(!SECS.some(x=>x[0]===id))return;CURSEC=id;try{localStorage.setItem('gagyebu.sec',id)}catch(e){}
   $$('.dpip').forEach(b=>b.classList.toggle('on',b.dataset.s===id));moveBlob(anim);openSec(id)}
+/* ---------- 첫 화면 위: 단말기 머리줄 · 가린 남은 생활비 · 흐르는 소식 줄 ---------- */
+const BBCODE={secCal:'CAL',secFlow:'FLW',secGoal:'GOL',secTrend:'TRD',secSpend:'ANL',secRec:'REC'};
+const BBSUB={secCal:'날짜별 기록',secFlow:'남은 생활비',secGoal:'500만 원까지',secTrend:'날마다 쓴 돈',secSpend:'어디에 썼나',secRec:'전체 목록'};
+const BBSPK={secFlow:'cum',secTrend:'day'};
+let balShown=false;
+function initTop(){const b=el('button',{type:'button',id:'bbBal','aria-label':'남은 생활비 보기','aria-pressed':'false',onclick:()=>{balShown=!balShown;renderTop()}});
+  return el('section',{class:'bbtop','aria-label':'오늘 요약'},
+    el('div',{class:'bbbar','aria-hidden':'true'},el('span',{text:'BUDGET <HOME>'}),el('span',{id:'bbDate'})),
+    el('div',{class:'bbbal'},el('small',{text:'남은 생활비 · 눌러서 보기'}),b),
+    el('div',{class:'bbtick','aria-label':'경제 소식'},el('span',{id:'bbTick'})))}
+function renderTop(){const b=$('#bbBal');if(!b)return;const d=pd(TODAYS);
+  $('#bbDate').textContent='● '+pad2(d.getMonth()+1)+'.'+pad2(d.getDate());
+  b.textContent=balShown?won(agg(CUR).s):'₩•••,•••';b.setAttribute('aria-pressed',String(balShown));b.setAttribute('aria-label',balShown?'남은 생활비 가리기':'남은 생활비 보기');
+  const tk=NEWS.map(n=>n[0]).join('  ·  ');$('#bbTick').textContent='> '+tk+'  ·  '+tk;
+  // 칸 안의 작은 선: 이번 급여 기간 오늘까지, 날마다 쓴 돈(TRD)과 쌓인 돈(FLW)
+  const n=dayOff(TODAYS)+1,day=Array(n).fill(0);
+  for(const t of S.tx)if(live(t)&&t.type==='out'&&periodOf(t.date)===CUR){const i=dayOff(t.date);if(i>=0&&i<n)day[i]+=t.amt}
+  let acc=0;const cum=day.map(v=>acc+=v);
+  for(const [id,k] of Object.entries(BBSPK)){const pl=$(`.dpip[data-s="${id}"] .dspk polyline`);if(!pl)continue;const a=k==='cum'?cum:day,mx=Math.max(1,...a);
+    pl.setAttribute('points',a.length<2?'0,15 100,15':a.map((v,i)=>(i/(a.length-1)*100).toFixed(1)+','+(15-v/mx*14).toFixed(1)).join(' '))}}
+const pad2=n=>String(n).padStart(2,'0');
 /* ---------- 첫 화면 아래: 저축 한 줄 · 금리와 물가 · 나 vs 전국 ----------
    바깥 자료는 앱에 담아 온 공개 통계예요. 인터넷에서 받아 오지 않고, 내 기록도 밖으로 보내지 않아요. */
 const INFO_ASOF='2026년 12월 자료';
@@ -954,7 +975,7 @@ $('#csvIn').addEventListener('change',e=>{const f=e.target.files[0];if(f)importF
 
 /* ---------- 렌더 ---------- */
 function drawCharts(){if($('#grid').hidden)return;renderCal();renderKPIs();renderGauge();drawMain();renderDonut();renderAsset();drawProj()}
-function render(){index();renderInfo();clampRange();renderHeader();$('#pT').textContent=`${md(END_D)} 예상 자산`;renderChips();renderCal();renderKPIs();renderGauge();renderMainHead();drawMain();renderDonut();renderDonutAcc();renderAsset();renderGoal();renderProj();renderList();updFab()}
+function render(){index();renderInfo();renderTop();clampRange();renderHeader();$('#pT').textContent=`${md(END_D)} 예상 자산`;renderChips();renderCal();renderKPIs();renderGauge();renderMainHead();drawMain();renderDonut();renderDonutAcc();renderAsset();renderGoal();renderProj();renderList();updFab()}
 function updFab(){const empty=!S.tx.some(live),f=$('#fab');f.classList.toggle('ext',scrollY<40||empty);f.classList.toggle('pulse',empty)}
 
 /* ---------- 정적 컨트롤 ---------- */
