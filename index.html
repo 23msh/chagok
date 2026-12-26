@@ -1915,7 +1915,7 @@ function ptrEnd(){if(!ptr)return;const ok=Math.min(140,ptr.d*.5)>=PT;ptr=null;pt
 addEventListener('touchend',ptrEnd);addEventListener('touchcancel',ptrEnd);
 function refresh(){if(PTB)return;PTB=true;$('#ptrT').textContent='새로고침하는 중';
   try{navigator.serviceWorker?.getRegistration?.().then(r=>r&&r.update()).catch(()=>{})}catch(e){}
-  setTimeout(()=>{ripple();skel(true);setTimeout(()=>{runAuto();index();handover(render).then(()=>{ptrDone();PTB=false;toast('새로고침했어요',{dur:2000})})},rm()?0:520)},rm()?0:200)}
+  setTimeout(()=>{ripple();skel(true);setTimeout(()=>{runAuto();index();handover(render).then(()=>{ptrDone();PTB=false;$('#ptrT').textContent=''})},rm()?0:520)},rm()?0:200)}
 function skel(on){$('#skel').hidden=!on;$('#grid').hidden=on}
 // 스켈레톤 블록이 실제 카드 자리·크기로 옮겨 가며 바뀌어요
 let HO=false;
