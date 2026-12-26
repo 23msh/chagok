@@ -139,6 +139,28 @@ main{max-width:1440px;margin:0 auto;padding:0 24px}
 .dlab{font-size:14px;font-weight:800;text-align:center;line-height:1.25}
 .dsub{font-size:11px;font-weight:600;opacity:.75;margin-top:-4px}
 .secoff{display:none!important}
+.info{grid-column:1/-1;display:grid;gap:16px;padding-bottom:88px}
+.info .ic{gap:8px}
+.ih{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ih h3{white-space:nowrap}
+.itag{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:8px;font-size:12px;font-weight:700;background:var(--soft);color:var(--ink)}
+.itag.g{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1300}
+.ihl{margin:0;font-size:17px;font-weight:700;line-height:1.45}
+.itx{margin:0;color:var(--ink2);font-size:15px;line-height:1.55}
+.isrc{font-size:12px;color:var(--ink2)}
+.ift{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.inx{min-height:48px}
+.irow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ibig{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.icmp{display:grid;gap:8px}
+.ivr{display:grid;grid-template-columns:72px 1fr 56px;gap:8px;align-items:center;font-size:14px}
+.ivr>b{text-align:right}
+.ivr.mine{font-weight:700}
+.ibar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.ibar b{display:block;height:100%;border-radius:5px;background:var(--ink2)}
+.ibar b.me{background:linear-gradient(90deg,var(--gold2),var(--gold))}
+.iasof{margin:0;font-size:12px;color:var(--ink2)}
+@container (min-width:640px){.info{grid-template-columns:1fr 1fr}.info>.card:first-child,.info>article:last-of-type,.iasof{grid-column:1/-1}}
 #secSheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:960px;max-height:90dvh;z-index:53;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -8px 32px #0004;display:flex;flex-direction:column;container-type:inline-size}
 #secSheet[hidden]{display:none}
 .ssh{position:relative;height:21px;touch-action:none;cursor:grab;flex:none}

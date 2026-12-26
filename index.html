@@ -149,6 +149,28 @@ main{max-width:1440px;margin:0 auto;padding:0 24px}
 .dlab{font-size:14px;font-weight:800;text-align:center;line-height:1.25}
 .dsub{font-size:11px;font-weight:600;opacity:.75;margin-top:-4px}
 .secoff{display:none!important}
+.info{grid-column:1/-1;display:grid;gap:16px;padding-bottom:88px}
+.info .ic{gap:8px}
+.ih{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ih h3{white-space:nowrap}
+.itag{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:8px;font-size:12px;font-weight:700;background:var(--soft);color:var(--ink)}
+.itag.g{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1300}
+.ihl{margin:0;font-size:17px;font-weight:700;line-height:1.45}
+.itx{margin:0;color:var(--ink2);font-size:15px;line-height:1.55}
+.isrc{font-size:12px;color:var(--ink2)}
+.ift{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.inx{min-height:48px}
+.irow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ibig{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.icmp{display:grid;gap:8px}
+.ivr{display:grid;grid-template-columns:72px 1fr 56px;gap:8px;align-items:center;font-size:14px}
+.ivr>b{text-align:right}
+.ivr.mine{font-weight:700}
+.ibar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.ibar b{display:block;height:100%;border-radius:5px;background:var(--ink2)}
+.ibar b.me{background:linear-gradient(90deg,var(--gold2),var(--gold))}
+.iasof{margin:0;font-size:12px;color:var(--ink2)}
+@container (min-width:640px){.info{grid-template-columns:1fr 1fr}.info>.card:first-child,.info>article:last-of-type,.iasof{grid-column:1/-1}}
 #secSheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:960px;max-height:90dvh;z-index:53;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -8px 32px #0004;display:flex;flex-direction:column;container-type:inline-size}
 #secSheet[hidden]{display:none}
 .ssh{position:relative;height:21px;touch-action:none;cursor:grab;flex:none}
@@ -1580,7 +1602,7 @@ function initDice(){const g=$('#grid');let cur=null;
   const dice=el('nav',{id:'dice',class:'dice','aria-label':'보고 싶은 화면 고르기'},blob,...SECS.map(([id,l,d],i)=>{const sub=id==='secFlow'?el('small',{class:'dsub',text:'남은 생활비'}):'';
     return el('button',{class:'dpip',type:'button','data-s':id,'aria-haspopup':'dialog',onclick:()=>showSec(id,true)},
       el('span',{class:'dico','aria-hidden':'true'},el('svg',{viewBox:'0 0 24 24',width:24,height:24,class:'ic'},el('path',{d}))),el('span',{class:'dlab',text:l}),sub)}));
-  g.prepend(dice);for(const n of g.children)if(n.dataset.sec)n.classList.add('secoff');$$('.dpip',dice).forEach(b=>b.classList.toggle('on',b.dataset.s===CURSEC));initSecSheet()}
+  g.prepend(dice);dice.after(initInfo());for(const n of g.children)if(n.dataset.sec)n.classList.add('secoff');$$('.dpip',dice).forEach(b=>b.classList.toggle('on',b.dataset.s===CURSEC));initSecSheet()}
 // 오버슈트 모핑: 선택 표시가 두 칸을 덮을 만큼 늘어났다가 새 칸으로 튕기며 들어가요
 function moveBlob(anim){const dice=$('#dice'),b=dice&&$(`.dpip[data-s="${CURSEC}"]`,dice),blob=dice&&$('.dblob',dice);if(!b||!b.offsetWidth)return;
   const to={x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight},fr=blob._r,css=r=>({transform:`translate(${r.x}px,${r.y}px)`,width:r.w+'px',height:r.h+'px'});
@@ -1592,6 +1614,42 @@ function moveBlob(anim){const dice=$('#dice'),b=dice&&$(`.dpip[data-s="${CURSEC}
   blob._r=to}
 function showSec(id,anim){if(!SECS.some(x=>x[0]===id))return;CURSEC=id;try{localStorage.setItem('gagyebu.sec',id)}catch(e){}
   $$('.dpip').forEach(b=>b.classList.toggle('on',b.dataset.s===id));moveBlob(anim);openSec(id)}
+/* ---------- 첫 화면 아래: 저축 한 줄 · 금리와 물가 · 나 vs 전국 ----------
+   바깥 자료는 앱에 담아 온 공개 통계예요. 인터넷에서 받아 오지 않고, 내 기록도 밖으로 보내지 않아요. */
+const INFO_ASOF='2026년 12월 자료';
+const NEWS=[
+  ['11월 소비자물가 2.7% 상승, 석 달째 둔화','오른 폭은 줄었지만 1년 전보다는 여전히 비싸요. 매달 나가는 고정비부터 한 번 점검해 보세요.','국가데이터처 · 2026.12.2'],
+  ['가공식품 값 3.2% 올라, 1년 만에 가장 큰 폭','즉석·가공식품 대신 재료로 사면 덜 올라요. 장보기 전에 살 것 목록을 먼저 적어 보세요.','국가데이터처 · 2026.12.2'],
+  ['농축수산물은 1년 전보다 2.4% 내려','날씨가 좋아 출하가 늘었어요. 제철 재료로 집밥 해 먹기 좋은 때예요.','국가데이터처 · 2026.12.2'],
+  ['한국은행, 기준금리 3.25%로 올려','예금·적금 금리도 따라 오를 수 있어요. 지금 넣고 있는 적금 금리를 한 번 비교해 보세요.','한국은행 · 2026.11.26'],
+  ['근원물가 2.9%, 전체 물가보다 높아','외식·서비스 값은 꾸준히 올라요. 외출비 한도를 미리 정해 두면 덜 새요.','국가데이터처 · 2026.12.2'],
+];
+const NAT=[['전국 물가',2.7],['가공식품',3.2]];
+let newsI=Math.floor(TODAY/864e5)%NEWS.length;
+function initInfo(){const w=el('section',{id:'info',class:'info','aria-label':'저축 소식'});
+  const n=el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:'오늘의 저축 한 줄'}),el('span',{class:'itag g',text:'뉴스'})),
+    el('p',{class:'ihl',id:'nwH'}),el('p',{class:'itx',id:'nwT'}),
+    el('div',{class:'ift'},el('span',{class:'isrc',id:'nwS'}),el('button',{class:'btn ghost inx',type:'button','aria-label':'다른 소식 보기',onclick:()=>{newsI=(newsI+1)%NEWS.length;drawNews(true)}},'다음 ›')));
+  const k=(id,l,v,sub)=>el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:l}),el('span',{class:'itag',text:sub})),el('div',{class:'ibig',id,text:v}));
+  const row=el('div',{class:'irow'},k('irRate','기준금리','3.25%','11.26 인상'),k('irCpi','물가 상승률','2.7%','11월'));
+  const tip=el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:'그래서 나는?'}),el('span',{class:'itag g',text:'풀이'})),
+    el('p',{class:'itx',text:'적금 금리가 물가 상승률(2.7%)보다 낮으면 이자를 받아도 돈의 실제 가치는 줄어요. 새 적금은 금리부터 비교해 보세요.'}),el('span',{class:'isrc',text:'출처 · 한국은행, 국가데이터처'}));
+  const vs=el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:'나 vs 전국'}),el('span',{class:'itag',text:'1년 전 대비 · 지난 기간 대비'})),el('div',{class:'icmp',id:'vsRows'}),
+    el('p',{class:'itx',id:'vsNote'}),el('span',{class:'isrc',text:'내 기록은 이 기기 안에서만 계산해요 · 출처 · 국가데이터처 11월 소비자물가'}));
+  w.append(n,row,tip,vs,el('p',{class:'iasof',text:INFO_ASOF+' · 앱을 업데이트할 때 새 자료로 바뀌어요'}));return w}
+function drawNews(anim){const [h,t,s2]=NEWS[newsI],box=$('#nwH')?.parentElement;if(!box)return;
+  const set=()=>{$('#nwH').textContent=h;$('#nwT').textContent=t;$('#nwS').textContent='출처 · '+s2};
+  if(!anim||rm())return set();box.animate([{opacity:1},{opacity:0,transform:'translateY(-4px)'}],{duration:140}).onfinish=()=>{set();box.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}}
+// 내 소비: 이번 급여 기간 오늘까지 vs 지난 기간 같은 날짜까지
+function mySpendChange(){const k=CUR,d=dayOff(TODAYS),pk=addP(k,-1);
+  const sumTo=(key)=>S.tx.filter(t=>live(t)&&t.type==='out'&&periodOf(t.date)===key&&dayOff(t.date)<=d).reduce((a,t)=>a+t.amt,0);
+  const now=sumTo(k),prev=sumTo(pk);
+  return prev>0?{pct:Math.round((now-prev)/prev*1000)/10}:null}
+function renderInfo(){if(!$('#info'))return;drawNews(false);const rows=$('#vsRows');clear(rows);const me=mySpendChange();
+  const all=[...NAT.map(([l,v])=>[l,v,false]),['내 소비',me?me.pct:null,true]],mx=Math.max(4,...all.filter(x=>x[1]!=null).map(x=>Math.abs(x[1])));
+  all.forEach(([l,v,mine])=>{const bar=el('i',{class:'ibar'},el('b',{style:{width:v==null?'0':Math.max(4,Math.abs(v)/mx*100)+'%'},class:mine?'me':''}));
+    rows.append(el('div',{class:'ivr'+(mine?' mine':'')},el('span',{text:l}),bar,el('b',{text:v==null?'—':(v>0?'+':'')+v+'%'})))});
+  $('#vsNote').textContent=me==null?'첫 급여 기간이라 비교할 지난 기간이 없어요. 다음 기간부터 내 소비 변화가 나와요.':me.pct<=2.7?'전국 물가가 오르는 동안 내 소비는 덜 늘었어요. 잘하고 있어요!':'내 소비가 전국 물가보다 더 빨리 늘었어요. 외출비부터 살펴보세요.'}
 /* ---------- 바텀시트: 주사위 버튼을 누르면 그 화면이 아래에서 올라와요. 첫 화면에는 숫자가 보이지 않아요 ---------- */
 let SECON=null;
 function openSec(id){const g=$('#grid'),sh=$('#secSheet'),bd=$('#secBody');if(SECON)closeSec(false);
@@ -1705,7 +1763,7 @@ $('#csvIn').addEventListener('change',e=>{const f=e.target.files[0];if(f)importF
 
 /* ---------- 렌더 ---------- */
 function drawCharts(){if($('#grid').hidden)return;renderCal();renderKPIs();renderGauge();drawMain();renderDonut();renderAsset();drawProj()}
-function render(){index();clampRange();renderHeader();$('#pT').textContent=`${md(END_D)} 예상 자산`;renderChips();renderCal();renderKPIs();renderGauge();renderMainHead();drawMain();renderDonut();renderDonutAcc();renderAsset();renderGoal();renderProj();renderList();updFab()}
+function render(){index();renderInfo();clampRange();renderHeader();$('#pT').textContent=`${md(END_D)} 예상 자산`;renderChips();renderCal();renderKPIs();renderGauge();renderMainHead();drawMain();renderDonut();renderDonutAcc();renderAsset();renderGoal();renderProj();renderList();updFab()}
 function updFab(){const empty=!S.tx.some(live),f=$('#fab');f.classList.toggle('ext',scrollY<40||empty);f.classList.toggle('pulse',empty)}
 
 /* ---------- 정적 컨트롤 ---------- */
