@@ -791,9 +791,10 @@ function initDice(){const g=$('#grid');let cur=null;
 function moveBlob(anim){const dice=$('#dice'),b=dice&&$(`.dpip[data-s="${CURSEC}"]`,dice),blob=dice&&$('.dblob',dice);if(!b||!b.offsetWidth)return;
   const to={x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight},fr=blob._r,css=r=>({transform:`translate(${r.x}px,${r.y}px)`,width:r.w+'px',height:r.h+'px'});
   Object.assign(blob.style,css(to));
-  if(anim&&fr&&!rm()&&(fr.x!==to.x||fr.y!==to.y)){const L=Math.min(fr.x,to.x),T=Math.min(fr.y,to.y),U={x:L,y:T,w:Math.max(fr.x+fr.w,to.x+to.w)-L,h:Math.max(fr.y+fr.h,to.y+to.h)-T};
-    const dx=Math.sign(to.x-fr.x)*6,dy=Math.sign(to.y-fr.y)*6;
-    blob.animate([{...css(fr),easing:'cubic-bezier(.4,0,.2,1)'},{...css(U),offset:.38,easing:'cubic-bezier(.3,0,.2,1)'},{...css({...to,x:to.x+dx,y:to.y+dy}),offset:.72,easing:'cubic-bezier(.4,0,.3,1)'},{...css({...to,x:to.x-dx*.35,y:to.y-dy*.35}),offset:.88},css(to)],{duration:540})}
+  if(anim&&fr&&!rm()&&(fr.x!==to.x||fr.y!==to.y)){
+    // 사라짐·나타남: 원래 칸에서 작아지며 사라지고, 새 칸에서 커지며 살짝 튕기듯 나타나요(이동 경로 없음)
+    const g=(r,d)=>({x:r.x-d,y:r.y-d,w:r.w+2*d,h:r.h+2*d});
+    blob.animate([{...css(fr),opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},{...css(g(fr,-24)),opacity:0,offset:.35},{...css(g(to,-24)),opacity:0,offset:.36,easing:'cubic-bezier(.34,1.56,.64,1)'},{...css(g(to,4)),opacity:1,offset:.8},{...css(to),opacity:1}],{duration:560})}
   blob._r=to}
 function showSec(id,anim){if(!SECS.some(x=>x[0]===id))return;const g=$('#grid'),changed=id!==CURSEC;CURSEC=id;try{localStorage.setItem('gagyebu.sec',id)}catch(e){}
   $$('.dpip',g).forEach(b=>{const on=b.dataset.s===id;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});
