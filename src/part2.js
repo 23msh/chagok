@@ -819,14 +819,21 @@ function renderTop(){const b=$('#bbBal');if(!b)return;const d=pd(TODAYS);
 const pad2=n=>String(n).padStart(2,'0');
 /* ---------- 첫 화면 아래: 저축 한 줄 · 금리와 물가 · 나 vs 전국 ----------
    바깥 자료는 앱에 담아 온 공개 통계예요. 인터넷에서 받아 오지 않고, 내 기록도 밖으로 보내지 않아요. */
-const INFO_ASOF='2026년 12월 자료';
-const NEWS=[
-  ['11월 소비자물가 2.7% 상승, 석 달째 둔화','오른 폭은 줄었지만 1년 전보다는 여전히 비싸요. 매달 나가는 고정비부터 한 번 점검해 보세요.','국가데이터처 · 2026.12.2'],
-  ['가공식품 값 3.2% 올라, 1년 만에 가장 큰 폭','즉석·가공식품 대신 재료로 사면 덜 올라요. 장보기 전에 살 것 목록을 먼저 적어 보세요.','국가데이터처 · 2026.12.2'],
-  ['농축수산물은 1년 전보다 2.4% 내려','날씨가 좋아 출하가 늘었어요. 제철 재료로 집밥 해 먹기 좋은 때예요.','국가데이터처 · 2026.12.2'],
-  ['한국은행, 기준금리 3.25%로 올려','예금·적금 금리도 따라 오를 수 있어요. 지금 넣고 있는 적금 금리를 한 번 비교해 보세요.','한국은행 · 2026.11.26'],
-  ['근원물가 2.9%, 전체 물가보다 높아','외식·서비스 값은 꾸준히 올라요. 외출비 한도를 미리 정해 두면 덜 새요.','국가데이터처 · 2026.12.2'],
-];
+// 달마다 소식: 키는 'YYYY-MM'. 매달 1일부터 그 달 소식이 나오고, 아직 없는 달은 가장 최근 달 소식을 보여 줘요
+const MONTHLY={
+  '2026-12':{rate:['3.25%','11.26 인상'],cpi:[2.7,'11월'],news:[
+    ['한은 "12월 물가 2%대 중후반, 근원물가 3% 안팎"','외식·서비스처럼 꾸준히 오르는 값이 버티고 있어요. 이번 달 외출비 한도를 먼저 정해 두세요.','한국은행 · 2026.12.2'],
+    ['11월 소비자물가 2.7%, 석 달째 둔화','오름폭은 줄었지만 근원물가는 2.9%로 더 올랐어요. 매달 나가는 고정비부터 점검해 보세요.','국가데이터처 · 2026.12.2'],
+    ['가공식품 3.2% 올라… 연말 출고가 인상도','즉석·가공식품 대신 재료로 사면 덜 올라요. 장보기 전에 살 것 목록부터 적어 보세요.','국가데이터처 · 2026.12.2'],
+    ['김장 할인 끝나고 시설채소 값 오를 듯','배추·무는 출하가 늘어 싸요. 비싸진 채소 대신 제철 배추·무로 집밥을 해 보세요.','언론 보도 · 2026.12.8'],
+    ['한은, 내년 물가 전망 2.4%로 올려','물가가 쉽게 안 내려온다는 뜻이에요. 목표 금액에 여유분을 조금 더 잡아 두면 든든해요.','한국은행 · 2026.12.15'],
+    ['기준금리 3.25% 유지… 다음 결정은 1월 14일','추가 인상 가능성도 거론돼요. 새 적금은 금리가 높은 곳을 비교하고 가입하세요.','한국은행 · 2026.12'],
+  ]},
+};
+const MON_KEY=(()=>{const now=TODAYS.slice(0,7),ks=Object.keys(MONTHLY).sort(),ok=ks.filter(k=>k<=now);return ok.length?ok[ok.length-1]:ks[0]})();
+const MON=MONTHLY[MON_KEY],NEWS=MON.news,CPI=MON.cpi[0];
+const MON_FRESH=MON_KEY===TODAYS.slice(0,7);
+const INFO_ASOF=(+MON_KEY.slice(0,4))+'년 '+(+MON_KEY.slice(5))+'월 소식'+(MON_FRESH?'':' (이번 달 소식은 앱 업데이트 때 들어와요)');
 // 저명한 학자의 말 중 출처(책·글)가 분명한 것만 골랐어요
 const QUOTES=[
   ['자본을 늘리는 직접적인 원인은 근면이 아니라 절약이다.','애덤 스미스 · 경제학자 · 『국부론』(1776)'],
@@ -841,19 +848,18 @@ function initInfo(){const w=el('section',{id:'info',class:'info','aria-label':'�
     el('p',{class:'ihl',id:'nwH'}),el('p',{class:'itx',id:'nwT'}),
     el('div',{class:'ift'},el('span',{class:'isrc',id:'nwS'}),el('button',{class:'btn ghost inx',type:'button','aria-label':'다른 소식 보기',onclick:()=>{newsI=(newsI+1)%NEWS.length;drawNews(true)}},'다음 ›')));
   const k=(id,l,v,sub)=>el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:l}),el('span',{class:'itag',text:sub})),el('div',{class:'ibig',id,text:v}));
-  const row=el('div',{class:'irow'},k('irRate','기준금리','3.25%','11.26 인상'),k('irCpi','물가 상승률','2.7%','11월'));
+  const row=el('div',{class:'irow'},k('irRate','기준금리',MON.rate[0],MON.rate[1]),k('irCpi','물가 상승률',CPI+'%',MON.cpi[1]));
   const tip=el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:'오늘의 경제 명언'})),
     el('blockquote',{class:'iqt',id:'qtT'}),el('span',{class:'isrc',id:'qtS'}));
   const vs=el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:'수술비 목표 vs 물가'}),el('span',{class:'itag',id:'vsTag'})),
     el('div',{class:'icmp',id:'vsRows'}),el('dl',{class:'ikv',id:'vsKv'}),el('p',{class:'itx',id:'vsNote'}),
-    el('span',{class:'isrc',text:'물가 반영 금액은 전체 소비자물가 2.7%(국가데이터처 11월)로 어림한 값이에요 · 내 기록은 이 기기 안에서만 계산해요'}));
-  w.append(n,row,tip,vs,el('p',{class:'iasof',text:INFO_ASOF+' · 앱을 업데이트할 때 새 자료로 바뀌어요'}));return w}
+    el('span',{class:'isrc',text:`물가 반영 금액은 전체 소비자물가 ${CPI}%(국가데이터처 ${MON.cpi[1]})로 어림한 값이에요`+' · 내 기록은 이 기기 안에서만 계산해요'}));
+  w.append(n,row,tip,vs,el('p',{class:'iasof',text:INFO_ASOF}));return w}
 function drawNews(anim){const [h,t,s2]=NEWS[newsI],box=$('#nwH')?.parentElement;if(!box)return;
   const set=()=>{$('#nwH').textContent=h;$('#nwT').textContent=t;$('#nwS').textContent='출처 · '+s2};
   if(!anim||rm())return set();box.animate([{opacity:1},{opacity:0,transform:'translateY(-4px)'}],{duration:140}).onfinish=()=>{set();box.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}}
 function renderInfo(){if(!$('#info'))return;drawNews(false);{const [q,w]=QUOTES[(Math.floor(TODAY/864e5)+2)%QUOTES.length];$('#qtT').textContent='“'+q+'”';$('#qtS').textContent=w}renderVs()}
 // 수술비 목표: 지금 모은 돈, 물가가 오르면 목표일에 필요한 돈, 남은 달마다 모아야 할 돈
-const CPI=2.7;
 function renderVs(){const rows=$('#vsRows'),kv=$('#vsKv');if(!rows)return;clear(rows);clear(kv);
   const g=S.set.goal,sv=Math.max(0,bal(CUR).net),r=g?Math.min(1,sv/g):0;
   const yrs=Math.max(0,(pd(END_D)-pd(TODAYS))/(365*864e5)),gi=Math.round(g*Math.pow(1+CPI/100,yrs)/1000)*1000;
