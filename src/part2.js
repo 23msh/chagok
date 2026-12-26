@@ -827,7 +827,6 @@ const NEWS=[
   ['한국은행, 기준금리 3.25%로 올려','예금·적금 금리도 따라 오를 수 있어요. 지금 넣고 있는 적금 금리를 한 번 비교해 보세요.','한국은행 · 2026.11.26'],
   ['근원물가 2.9%, 전체 물가보다 높아','외식·서비스 값은 꾸준히 올라요. 외출비 한도를 미리 정해 두면 덜 새요.','국가데이터처 · 2026.12.2'],
 ];
-const NAT=[['전국 물가',2.7],['가공식품',3.2]];
 // 저명한 학자의 말 중 출처(책·글)가 분명한 것만 골랐어요
 const QUOTES=[
   ['자본을 늘리는 직접적인 원인은 근면이 아니라 절약이다.','애덤 스미스 · 경제학자 · 『국부론』(1776)'],
@@ -845,22 +844,28 @@ function initInfo(){const w=el('section',{id:'info',class:'info','aria-label':'�
   const row=el('div',{class:'irow'},k('irRate','기준금리','3.25%','11.26 인상'),k('irCpi','물가 상승률','2.7%','11월'));
   const tip=el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:'오늘의 경제 명언'})),
     el('blockquote',{class:'iqt',id:'qtT'}),el('span',{class:'isrc',id:'qtS'}));
-  const vs=el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:'나 vs 전국'}),el('span',{class:'itag',text:'1년 전 대비 · 지난 기간 대비'})),el('div',{class:'icmp',id:'vsRows'}),
-    el('p',{class:'itx',id:'vsNote'}),el('span',{class:'isrc',text:'내 기록은 이 기기 안에서만 계산해요 · 출처 · 국가데이터처 11월 소비자물가'}));
+  const vs=el('article',{class:'card ic'},el('div',{class:'ih'},el('h3',{text:'수술비 목표 vs 물가'}),el('span',{class:'itag',id:'vsTag'})),
+    el('div',{class:'icmp',id:'vsRows'}),el('dl',{class:'ikv',id:'vsKv'}),el('p',{class:'itx',id:'vsNote'}),
+    el('span',{class:'isrc',text:'물가 반영 금액은 전체 소비자물가 2.7%(국가데이터처 11월)로 어림한 값이에요 · 내 기록은 이 기기 안에서만 계산해요'}));
   w.append(n,row,tip,vs,el('p',{class:'iasof',text:INFO_ASOF+' · 앱을 업데이트할 때 새 자료로 바뀌어요'}));return w}
 function drawNews(anim){const [h,t,s2]=NEWS[newsI],box=$('#nwH')?.parentElement;if(!box)return;
   const set=()=>{$('#nwH').textContent=h;$('#nwT').textContent=t;$('#nwS').textContent='출처 · '+s2};
   if(!anim||rm())return set();box.animate([{opacity:1},{opacity:0,transform:'translateY(-4px)'}],{duration:140}).onfinish=()=>{set();box.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}}
-// 내 소비: 이번 급여 기간 오늘까지 vs 지난 기간 같은 날짜까지
-function mySpendChange(){const k=CUR,d=dayOff(TODAYS),pk=addP(k,-1);
-  const sumTo=(key)=>S.tx.filter(t=>live(t)&&t.type==='out'&&periodOf(t.date)===key&&dayOff(t.date)<=d).reduce((a,t)=>a+t.amt,0);
-  const now=sumTo(k),prev=sumTo(pk);
-  return prev>0?{pct:Math.round((now-prev)/prev*1000)/10}:null}
-function renderInfo(){if(!$('#info'))return;drawNews(false);{const [q,w]=QUOTES[(Math.floor(TODAY/864e5)+2)%QUOTES.length];$('#qtT').textContent='“'+q+'”';$('#qtS').textContent=w}const rows=$('#vsRows');clear(rows);const me=mySpendChange();
-  const all=[...NAT.map(([l,v])=>[l,v,false]),['내 소비',me?me.pct:null,true]],mx=Math.max(4,...all.filter(x=>x[1]!=null).map(x=>Math.abs(x[1])));
-  all.forEach(([l,v,mine])=>{const bar=el('i',{class:'ibar'},el('b',{style:{width:v==null?'0':Math.max(4,Math.abs(v)/mx*100)+'%'},class:mine?'me':''}));
-    rows.append(el('div',{class:'ivr'+(mine?' mine':'')},el('span',{text:l}),bar,el('b',{text:v==null?'—':(v>0?'+':'')+v+'%'})))});
-  $('#vsNote').textContent=me==null?'첫 급여 기간이라 비교할 지난 기간이 없어요. 다음 기간부터 내 소비 변화가 나와요.':me.pct<=2.7?'전국 물가가 오르는 동안 내 소비는 덜 늘었어요. 잘하고 있어요!':'내 소비가 전국 물가보다 더 빨리 늘었어요. 외출비부터 살펴보세요.'}
+function renderInfo(){if(!$('#info'))return;drawNews(false);{const [q,w]=QUOTES[(Math.floor(TODAY/864e5)+2)%QUOTES.length];$('#qtT').textContent='“'+q+'”';$('#qtS').textContent=w}renderVs()}
+// 수술비 목표: 지금 모은 돈, 물가가 오르면 목표일에 필요한 돈, 남은 달마다 모아야 할 돈
+const CPI=2.7;
+function renderVs(){const rows=$('#vsRows'),kv=$('#vsKv');if(!rows)return;clear(rows);clear(kv);
+  const g=S.set.goal,sv=Math.max(0,bal(CUR).net),r=g?Math.min(1,sv/g):0;
+  const yrs=Math.max(0,(pd(END_D)-pd(TODAYS))/(365*864e5)),gi=Math.round(g*Math.pow(1+CPI/100,yrs)/1000)*1000;
+  let n=0;for(let k=CUR;k<END_P&&n<240;k=addP(k,1))n++;
+  const need=Math.max(0,gi-sv),per=n?Math.ceil(need/n/1000)*1000:need,plan=S.set.saveAmt;
+  $('#vsTag').textContent=mdY(END_D)+'까지';
+  const bar=(l,v,me)=>rows.append(el('div',{class:'ivr'+(me?' mine':'')},el('span',{text:l}),el('i',{class:'ibar'},el('b',{class:me?'me':'',style:{width:Math.max(2,Math.min(100,v*100))+'%'}})),el('b',{text:Math.round(v*100)+'%'})));
+  bar('모은 돈',r,true);bar('물가 반영',gi?Math.min(1,sv/gi):0,false);
+  const row=(k,v)=>kv.append(el('div',{},el('dt',{text:k}),el('dd',{text:v})));
+  row('목표 수술비',won(g));row('물가 반영하면',won(gi)+' (+'+won(gi-g)+')');row('지금 모은 돈',won(sv));
+  row(n?`남은 ${n}달 동안 매달`:'이번 달 안에',won(per));
+  $('#vsNote').textContent=need<=0?'물가가 올라도 수술비는 이미 다 모았어요. 정말 잘했어요!':plan>=per?`매달 ${short(plan,true)}씩 저축하는 지금 계획이면 물가가 올라도 제때 모을 수 있어요.`:`지금 계획(매달 ${short(plan,true)})보다 ${won(per-plan)}씩 더 모아야 해요. 외출비부터 줄여 보세요.`}
 /* ---------- 바텀시트: 주사위 버튼을 누르면 그 화면이 아래에서 올라와요. 첫 화면에는 숫자가 보이지 않아요 ---------- */
 let SECON=null;
 function openSec(id){const g=$('#grid'),sh=$('#secSheet'),bd=$('#secBody');if(SECON)closeSec(false);
