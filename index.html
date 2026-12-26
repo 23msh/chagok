@@ -711,8 +711,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .bbtop{grid-column:1/-1;display:grid;gap:8px;padding-top:8px}
 .bbbar,.bbtick{display:none}
 .bbbal small{display:block;color:var(--ink2);font-size:13px}
-.bbbal button{all:unset;cursor:pointer;display:block;min-height:48px;font-size:34px;line-height:48px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
-.bbbal button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bbbal b{display:block;min-height:48px;font-size:34px;line-height:48px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
 /* 6개 화면: 유리 타일 */
 .dice{gap:8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .dblob{z-index:1;pointer-events:none;border-radius:24px;background:light-dark(#ffffff40,#ffffff1f);box-shadow:inset 0 0 0 1.5px light-dark(#6a3df0,#fff),0 8px 24px #0003}
@@ -726,6 +725,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .itag,.itag.g{border-radius:12px;background:var(--soft2);color:var(--ink)}
 .ibar{background:var(--soft2)}.ibar b{background:var(--ink2)}.ibar b.me{background:var(--slabG)}
 .iqt{border-left-color:var(--gold)}
+/* 진한 칸 위 글자: 반투명 카드색 대신 불투명한 바탕색 */
+.mcd.sel,.amc[aria-pressed=true],.wdb[aria-pressed=true],.fic[aria-selected=true]{color:light-dark(#fff,#1c1640)}
+/* 겹쳐 뜨는 창은 불투명하게: 뒤 화면이 비치지 않고, 뒤는 어둡게 */
+#sheet,#drawer,#detail,.pop,.card.big,dialog{background:light-dark(#f7f5ff,#1c1640)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+#scrim{background:light-dark(#1d16408c,#000000a6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #fab{background:light-dark(#1d1640,#fff);color:light-dark(#fff,#140f2e);border-radius:28px;box-shadow:0 8px 24px #0004}
 </style>
 <style>
@@ -1661,15 +1665,14 @@ function showSec(id,anim){if(!SECS.some(x=>x[0]===id))return;CURSEC=id;try{local
 const BBCODE={secCal:'CAL',secFlow:'FLW',secGoal:'GOL',secTrend:'TRD',secSpend:'ANL',secRec:'REC'};
 const BBSUB={secCal:'날짜별 기록',secFlow:'남은 생활비',secGoal:'500만 원까지',secTrend:'날마다 쓴 돈',secSpend:'어디에 썼나',secRec:'전체 목록'};
 const BBSPK={secFlow:'cum',secTrend:'day'};
-let balShown=false;
-function initTop(){const b=el('button',{type:'button',id:'bbBal','aria-label':'남은 생활비 보기','aria-pressed':'false',onclick:()=>{balShown=!balShown;renderTop()}});
+function initTop(){const b=el('b',{id:'bbBal'});
   return el('section',{class:'bbtop','aria-label':'오늘 요약'},
     el('div',{class:'bbbar','aria-hidden':'true'},el('span',{text:'BUDGET <HOME>'}),el('span',{id:'bbDate'})),
-    el('div',{class:'bbbal'},el('small',{text:'남은 생활비 · 눌러서 보기'}),b),
+    el('div',{class:'bbbal'},el('small',{text:'남은 생활비'}),b),
     el('div',{class:'bbtick','aria-label':'경제 소식'},el('span',{id:'bbTick'})))}
 function renderTop(){const b=$('#bbBal');if(!b)return;const d=pd(TODAYS);
   $('#bbDate').textContent='● '+pad2(d.getMonth()+1)+'.'+pad2(d.getDate());
-  b.textContent=balShown?won(agg(CUR).s):'₩•••,•••';b.setAttribute('aria-pressed',String(balShown));b.setAttribute('aria-label',balShown?'남은 생활비 가리기':'남은 생활비 보기');
+  b.textContent=won(agg(CUR).s);
   const tk=NEWS.map(n=>n[0]).join('  ·  ');$('#bbTick').textContent='> '+tk+'  ·  '+tk;
   // 칸 안의 작은 선: 이번 급여 기간 오늘까지, 날마다 쓴 돈(TRD)과 쌓인 돈(FLW)
   const n=dayOff(TODAYS)+1,day=Array(n).fill(0);

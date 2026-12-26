@@ -801,15 +801,14 @@ function showSec(id,anim){if(!SECS.some(x=>x[0]===id))return;CURSEC=id;try{local
 const BBCODE={secCal:'CAL',secFlow:'FLW',secGoal:'GOL',secTrend:'TRD',secSpend:'ANL',secRec:'REC'};
 const BBSUB={secCal:'날짜별 기록',secFlow:'남은 생활비',secGoal:'500만 원까지',secTrend:'날마다 쓴 돈',secSpend:'어디에 썼나',secRec:'전체 목록'};
 const BBSPK={secFlow:'cum',secTrend:'day'};
-let balShown=false;
-function initTop(){const b=el('button',{type:'button',id:'bbBal','aria-label':'남은 생활비 보기','aria-pressed':'false',onclick:()=>{balShown=!balShown;renderTop()}});
+function initTop(){const b=el('b',{id:'bbBal'});
   return el('section',{class:'bbtop','aria-label':'오늘 요약'},
     el('div',{class:'bbbar','aria-hidden':'true'},el('span',{text:'BUDGET <HOME>'}),el('span',{id:'bbDate'})),
-    el('div',{class:'bbbal'},el('small',{text:'남은 생활비 · 눌러서 보기'}),b),
+    el('div',{class:'bbbal'},el('small',{text:'남은 생활비'}),b),
     el('div',{class:'bbtick','aria-label':'경제 소식'},el('span',{id:'bbTick'})))}
 function renderTop(){const b=$('#bbBal');if(!b)return;const d=pd(TODAYS);
   $('#bbDate').textContent='● '+pad2(d.getMonth()+1)+'.'+pad2(d.getDate());
-  b.textContent=balShown?won(agg(CUR).s):'₩•••,•••';b.setAttribute('aria-pressed',String(balShown));b.setAttribute('aria-label',balShown?'남은 생활비 가리기':'남은 생활비 보기');
+  b.textContent=won(agg(CUR).s);
   const tk=NEWS.map(n=>n[0]).join('  ·  ');$('#bbTick').textContent='> '+tk+'  ·  '+tk;
   // 칸 안의 작은 선: 이번 급여 기간 오늘까지, 날마다 쓴 돈(TRD)과 쌓인 돈(FLW)
   const n=dayOff(TODAYS)+1,day=Array(n).fill(0);
