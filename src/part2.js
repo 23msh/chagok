@@ -794,7 +794,7 @@ function moveBlob(anim){const dice=$('#dice'),b=dice&&$(`.dpip[data-s="${CURSEC}
   if(anim&&fr&&!rm()&&(fr.x!==to.x||fr.y!==to.y)){
     // 사라짐·나타남: 원래 칸에서 작아지며 사라지고, 새 칸에서 커지며 살짝 튕기듯 나타나요(이동 경로 없음)
     const g=(r,d)=>({x:r.x-d,y:r.y-d,w:r.w+2*d,h:r.h+2*d});
-    blob.animate([{...css(fr),opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},{...css(g(fr,-24)),opacity:0,offset:.35},{...css(g(to,-24)),opacity:0,offset:.36,easing:'cubic-bezier(.34,1.56,.64,1)'},{...css(g(to,4)),opacity:1,offset:.8},{...css(to),opacity:1}],{duration:560})}
+    blob.animate([{...css(fr),opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},{...css(g(fr,-24)),opacity:0,offset:.4},{...css(g(to,-16)),opacity:0,offset:.41,easing:'cubic-bezier(.34,1.56,.64,1)'},{...css(g(to,3)),opacity:1,offset:.78},{...css(to),opacity:1}],{duration:340})}
   blob._r=to}
 function showSec(id,anim){if(!SECS.some(x=>x[0]===id))return;const g=$('#grid'),changed=id!==CURSEC;CURSEC=id;try{localStorage.setItem('gagyebu.sec',id)}catch(e){}
   $$('.dpip',g).forEach(b=>{const on=b.dataset.s===id;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});
