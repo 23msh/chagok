@@ -868,19 +868,19 @@ function openSec(id){const g=$('#grid'),sh=$('#secSheet'),bd=$('#secBody');if(SE
   nodes.forEach(n=>{const m=document.createComment('sec');n.before(m);n._mk=m;n.classList.remove('secoff');bd.append(n)});
   SECON={id,nodes};sh.setAttribute('aria-label',SECS.find(x=>x[0]===id)[1]);
   sh.hidden=false;lockBody(true);syncScrim();bd.scrollTop=0;render();
-  if(!rm()){sh.animate([{transform:'translateY(100%)'},{transform:'translateY(-8px)',offset:.78},{transform:'none'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'});
-    nodes.forEach((n,i)=>n.animate([{opacity:0,transform:'translateY(18px) scale(.96)'},{opacity:1,transform:'scale(1.015)',offset:.6},{opacity:1,transform:'none'}],{duration:560,delay:260+i*90,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}
+  // 기록 시트와 같은 등장: 아래에서 420ms, 튕김·순차 등장 없이
+  if(!rm())sh.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
   $('#secX').focus({preventScroll:true})}
 function closeSec(anim=true){if(!SECON)return;const{id,nodes}=SECON,sh=$('#secSheet');SECON=null;
   const fin=()=>{nodes.forEach(n=>{n.classList.add('secoff');n._mk.replaceWith(n)});sh.hidden=true;sh.style.transform='';lockBody(false);syncScrim();$(`.dpip[data-s="${id}"]`)?.focus({preventScroll:true})};
   if(!anim||rm())return fin();const cur=getComputedStyle(sh).transform;
-  const a=sh.animate([{transform:cur==='none'?'none':cur},{transform:'translateY(100%)'}],{duration:460,easing:'cubic-bezier(.4,0,.8,.4)',fill:'forwards'});a.onfinish=()=>{fin();a.cancel()}}
+  const a=sh.animate([{transform:cur==='none'?'none':cur},{transform:'translateY(100%)'}],{duration:225,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});a.onfinish=()=>{fin();a.cancel()}}
 function initSecSheet(){const sh=$('#secSheet'),gr=$('#secGrab');$('#secX').addEventListener('click',()=>closeSec());
   // 손잡이를 아래로 끌면 따라 내려오고, 충분히 내리면 닫혀요
   let y0=null,dy=0;
   gr.addEventListener('pointerdown',e=>{if(e.target.closest('#secX'))return;y0=e.clientY;dy=0;sh.getAnimations().forEach(a=>a.cancel());gr.setPointerCapture(e.pointerId)});
   gr.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform=`translateY(${dy}px)`});
-  const up=()=>{if(y0==null)return;y0=null;if(dy>100)return closeSec();sh.style.transform='';if(dy>4&&!rm())sh.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(-4px)',offset:.7},{transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'})};
+  const up=()=>{if(y0==null)return;y0=null;if(dy>100)return closeSec();sh.style.transform='';if(dy>4&&!rm())sh.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})};
   gr.addEventListener('pointerup',up);gr.addEventListener('pointercancel',up)}
 let palMode='',palSel=0,palItems=[];
 function cmds(){return[['소비 기록하기','작업',()=>openAdd()],['수입 기록하기','작업',()=>openAdd(false,{type:'in'})],['카테고리 추가','작업',()=>setPalMode('cat')],['구간 주석 추가 ('+pLabelY(refP())+')','작업',()=>setPalMode('note')],['설정 열기','작업',openSettings],['CSV 불러오기','데이터',()=>$('#csvIn').click()],['CSV 내보내기','데이터',openExport],['낮/밤 테마 바꾸기','보기',toggleTheme],['필터 모두 지우기','보기',clearAll],...SECT().map(([n,id])=>[n+'(으)로 이동','이동',()=>goSect(id)])]}
