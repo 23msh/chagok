@@ -804,13 +804,13 @@ function openSec(id){const g=$('#grid'),sh=$('#secSheet'),bd=$('#secBody');if(SE
   nodes.forEach(n=>{const m=document.createComment('sec');n.before(m);n._mk=m;n.classList.remove('secoff');bd.append(n)});
   SECON={id,nodes};sh.setAttribute('aria-label',SECS.find(x=>x[0]===id)[1]);
   sh.hidden=false;lockBody(true);syncScrim();bd.scrollTop=0;render();
-  if(!rm()){sh.animate([{transform:'translateY(100%)'},{transform:'translateY(-8px)',offset:.75},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
-    nodes.forEach((n,i)=>n.animate([{opacity:0,transform:'translateY(18px) scale(.96)'},{opacity:1,transform:'scale(1.015)',offset:.6},{opacity:1,transform:'none'}],{duration:440,delay:140+i*60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}
+  if(!rm()){sh.animate([{transform:'translateY(100%)'},{transform:'translateY(-8px)',offset:.78},{transform:'none'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'});
+    nodes.forEach((n,i)=>n.animate([{opacity:0,transform:'translateY(18px) scale(.96)'},{opacity:1,transform:'scale(1.015)',offset:.6},{opacity:1,transform:'none'}],{duration:560,delay:260+i*90,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}
   $('#secX').focus({preventScroll:true})}
 function closeSec(anim=true){if(!SECON)return;const{id,nodes}=SECON,sh=$('#secSheet');SECON=null;
   const fin=()=>{nodes.forEach(n=>{n.classList.add('secoff');n._mk.replaceWith(n)});sh.hidden=true;sh.style.transform='';lockBody(false);syncScrim();$(`.dpip[data-s="${id}"]`)?.focus({preventScroll:true})};
   if(!anim||rm())return fin();const cur=getComputedStyle(sh).transform;
-  const a=sh.animate([{transform:cur==='none'?'none':cur},{transform:'translateY(100%)'}],{duration:280,easing:'cubic-bezier(.4,0,.8,.4)',fill:'forwards'});a.onfinish=()=>{fin();a.cancel()}}
+  const a=sh.animate([{transform:cur==='none'?'none':cur},{transform:'translateY(100%)'}],{duration:460,easing:'cubic-bezier(.4,0,.8,.4)',fill:'forwards'});a.onfinish=()=>{fin();a.cancel()}}
 function initSecSheet(){const sh=$('#secSheet'),gr=$('#secGrab');$('#secX').addEventListener('click',()=>closeSec());
   // 손잡이를 아래로 끌면 따라 내려오고, 충분히 내리면 닫혀요
   let y0=null,dy=0;
