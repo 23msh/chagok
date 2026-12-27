@@ -786,7 +786,7 @@ function initDice(){const g=$('#grid');let cur=null;
   const dice=el('nav',{id:'dice',class:'dice','aria-label':'보고 싶은 화면 고르기'},blob,...SECS.map(([id,l,d],i)=>{const sub=el('small',{class:'dsub',text:BBSUB[id]||''});
     return el('button',{class:'dpip',type:'button','data-s':id,'aria-haspopup':'dialog',onclick:()=>showSec(id,true)},
       el('span',{class:'dico','aria-hidden':'true'},el('svg',{viewBox:'0 0 24 24',width:24,height:24,class:'ic'},el('path',{d}))),el('span',{class:'dcode',text:BBCODE[id]+' <GO>'}),el('span',{class:'dlab',text:l}),sub,BBSPK[id]?el('svg',{class:'dspk',viewBox:'0 0 100 16',preserveAspectRatio:'none','aria-hidden':'true'},el('polyline',{})):'')}));
-  g.prepend(dice);dice.before(initTop());dice.after(initInfo());for(const n of g.children)if(n.dataset.sec)n.classList.add('secoff');$$('.dpip',dice).forEach(b=>b.classList.toggle('on',b.dataset.s===CURSEC));initSecSheet()}
+  initSkins();g.prepend(dice);dice.before(initTop());dice.after(initInfo());for(const n of g.children)if(n.dataset.sec)n.classList.add('secoff');$$('.dpip',dice).forEach(b=>b.classList.toggle('on',b.dataset.s===CURSEC));initSecSheet()}
 // 오버슈트 모핑: 선택 표시가 두 칸을 덮을 만큼 늘어났다가 새 칸으로 튕기며 들어가요
 function moveBlob(anim){const dice=$('#dice'),b=dice&&$(`.dpip[data-s="${CURSEC}"]`,dice),blob=dice&&$('.dblob',dice);if(!b||!b.offsetWidth)return;
   const to={x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight},fr=blob._r,css=r=>({transform:`translate(${r.x}px,${r.y}px)`,width:r.w+'px',height:r.h+'px'});
@@ -802,10 +802,26 @@ function showSec(id,anim){if(!SECS.some(x=>x[0]===id))return;CURSEC=id;try{local
 const BBCODE={secCal:'CAL',secFlow:'FLW',secGoal:'GOL',secTrend:'TRD',secSpend:'ANL',secRec:'REC'};
 const BBSUB={secCal:'날짜별 기록',secFlow:'남은 생활비',secGoal:'500만 원까지',secTrend:'날마다 쓴 돈',secSpend:'어디에 썼나',secRec:'전체 목록'};
 const BBSPK={secFlow:'cum',secTrend:'day'};
+// 독수리 비행: 출발에서 목표 고지까지 날아가는 길(모은 만큼 실선, 남은 길은 점선)
+const FLY='M8 100C72 92 112 62 162 54S252 38 290 24',ICM='M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z';
+function renderFly(){const dn=$('#flyDone'),eg=$('#flyEg');if(!dn||!dn.getTotalLength)return;
+  const g=S.set.goal,sv=Math.max(0,bal(CUR).net),r=g?Math.min(1,sv/g):0,len=dn.getTotalLength(),pt=dn.getPointAtLength(len*r),pt2=dn.getPointAtLength(Math.min(len,len*r+2));
+  dn.style.strokeDasharray=`${len*r} ${len}`;const ang=Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI;
+  eg.setAttribute('transform',`translate(${pt.x.toFixed(1)} ${(pt.y-6).toFixed(1)})`);
+  $('#flyGoal').textContent=short(g);$('#flyPct').textContent=`${Math.round(r*100)}% 날아왔어요 · ${mdY(END_D)}까지`}
+// 디자인 고르기: 독수리 비행(기본) / 오로라 글래스. 이 브라우저에만 기억해요
+function setSkin(k){document.documentElement.dataset.skin=k;try{localStorage.setItem('gagyebu.skin',k)}catch(e){}
+  $$('.skb').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===k)));requestAnimationFrame(()=>{renderFly();moveBlob(false)})}
+function initSkins(){$$('.skb').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.skin===document.documentElement.dataset.skin));b.addEventListener('click',()=>setSkin(b.dataset.skin))})}
 function initTop(){const b=el('b',{id:'bbBal'});
   return el('section',{class:'bbtop','aria-label':'오늘 요약'},
     el('div',{class:'bbbar','aria-hidden':'true'},el('span',{text:'BUDGET <HOME>'}),el('span',{id:'bbDate'})),
-    el('div',{class:'bbbal'},el('small',{text:'남은 생활비'}),b),
+    el('div',{class:'bbbal'},el('span',{class:'bbkick',text:'독수리 절약작전'}),b,el('small',{text:'남은 생활비'})),
+    el('div',{class:'bbfly','aria-hidden':'true'},
+      el('svg',{class:'fp',viewBox:'0 0 320 136',preserveAspectRatio:'xMidYMid meet'},el('path',{class:'todo',d:FLY}),el('path',{class:'done',id:'flyDone',d:FLY}),
+        el('g',{id:'flyEg'},el('path',{class:'eg',d:'M0 4c-4-8-12-12-22-12 6 3 9 6 10 10-3 0-5 1-6 3 6-1 11 0 14 3 1-2 3-3 4-4 1 1 3 2 4 4 3-3 8-4 14-3-1-2-3-3-6-3 1-4 4-7 10-10-10 0-18 4-22 12z'}))),
+      el('span',{class:'bbgoal'},el('svg',{viewBox:'0 0 24 24',width:20,height:20,class:'ic'},el('path',{d:ICM})),el('span',{text:'수술비 고지'}),el('span',{id:'flyGoal'})),
+      el('span',{class:'bbpct',id:'flyPct'})),
     el('div',{class:'bbtick','aria-label':'경제 소식'},el('span',{id:'bbTick'})))}
 function renderTop(){const b=$('#bbBal');if(!b)return;const d=pd(TODAYS);
   $('#bbDate').textContent='● '+pad2(d.getMonth()+1)+'.'+pad2(d.getDate());
@@ -986,7 +1002,7 @@ $('#csvIn').addEventListener('change',e=>{const f=e.target.files[0];if(f)importF
 
 /* ---------- 렌더 ---------- */
 function drawCharts(){if($('#grid').hidden)return;renderCal();renderKPIs();renderGauge();drawMain();renderDonut();renderAsset();drawProj()}
-function render(){index();renderInfo();renderTop();clampRange();renderHeader();$('#pT').textContent=`${md(END_D)} 예상 자산`;renderChips();renderCal();renderKPIs();renderGauge();renderMainHead();drawMain();renderDonut();renderDonutAcc();renderAsset();renderGoal();renderProj();renderList();updFab()}
+function render(){index();renderInfo();renderTop();renderFly();clampRange();renderHeader();$('#pT').textContent=`${md(END_D)} 예상 자산`;renderChips();renderCal();renderKPIs();renderGauge();renderMainHead();drawMain();renderDonut();renderDonutAcc();renderAsset();renderGoal();renderProj();renderList();updFab()}
 function updFab(){const empty=!S.tx.some(live),f=$('#fab');f.classList.toggle('ext',scrollY<40||empty);f.classList.toggle('pulse',empty)}
 
 /* ---------- 정적 컨트롤 ---------- */
